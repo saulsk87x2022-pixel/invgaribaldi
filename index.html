@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Inventario & Conciliación Web</title>
+  <title>Control de Inventario Multi-Ficha y Conciliación</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -15,13 +15,13 @@
       --accent-hover: #16a34a;
       --primary: #3b82f6;
       --primary-hover: #2563eb;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --purple-hover: #7c3aed;
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px; }
-    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .container { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     header {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -30,43 +30,49 @@
     header p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     button, a.btn {
-      border: none; border-radius: 10px; padding: 10px 15px; font-weight: 600; font-size: 0.92rem;
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 0.9rem;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; transition: 0.15s ease;
     }
     .btn-create { background: var(--primary); color: #fff; }
     .btn-create:hover { background: var(--primary-hover); }
     .btn-reconcile { background: var(--accent); color: #052e16; }
     .btn-reconcile:hover { background: var(--accent-hover); color: #fff; }
+    .btn-maestro { background: var(--purple); color: #fff; }
+    .btn-maestro:hover { background: var(--purple-hover); }
     .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover { border-color: var(--primary); }
     .config-bar {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
-      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: end;
     }
-    input, select {
+    .launcher-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+      display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: end;
+    }
+    input, select, textarea {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 9px; padding: 9px 12px; font-size: 0.92rem; width: 100%;
     }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.84rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .card h2 { font-size: 1.05rem; margin-bottom: 12px; }
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 520px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+      width: 100%; max-width: 560px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
     }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-group label { font-size: 0.85rem; color: var(--muted); }
     .table-wrap { overflow-x: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { background: var(--card-2); position: sticky; top: 0; z-index: 2; color: #cbd5e1; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .b-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
     .b-over { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .b-under { background: rgba(239, 68, 68, 0.18); color: #f87171; }
@@ -79,20 +85,20 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .ficha-item small { color: var(--muted); display: block; }
+    .ficha-item small { color: var(--muted); display: block; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Panel de Inventario y Conciliación</h1>
-        <p>Gestión de fichas de conteo (+1,000 SKUs) y sincronización con <strong>Data Consolidada</strong></p>
+        <h1>Panel de Inventario Multi-Usuario y Conciliación</h1>
+        <p>Abre fichas independientes por departamento y conteo (4, 6, 8+ operadores) y consolida en <strong>Data Consolidada</strong></p>
       </div>
       <div class="toolbar">
         <button id="btnOpenModal" class="btn-create">➕ Crear Nueva Ficha</button>
+        <button id="btnOpenMaestroModal" class="btn-maestro">📦 Base Maestra SKUs</button>
         <button id="btnReconcile" class="btn-reconcile">✅ Conciliar y Alimentar Web</button>
-        <a href="ficha.html" class="btn btn-secondary">📋 Ir a ficha.html</a>
       </div>
     </header>
 
@@ -101,33 +107,50 @@
         <label for="scriptUrlInput">URL de Implementación Google Apps Script (/exec)</label>
         <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
-      <button id="btnSaveUrl" class="btn-secondary" style="align-self: end;">Guardar URL</button>
+      <button id="btnSaveUrl" class="btn-secondary">Guardar URL</button>
+      <button id="btnRefreshAll" class="btn-secondary">🔄 Actualizar Lista</button>
     </div>
 
-    <div id="statusBox" class="status-msg">Listo. Configura la URL de Apps Script si aún no está guardada.</div>
+    <!-- Selector directo para abrir ficha en ventana independiente -->
+    <div class="launcher-bar">
+      <div class="form-group">
+        <label for="quickFichaSelect">Seleccionar Ficha / Departamento para abrir en ventana independiente</label>
+        <select id="quickFichaSelect">
+          <option value="">-- Selecciona una ficha --</option>
+        </select>
+      </div>
+      <button id="btnOpenNewWindow" class="btn-create">🪟 Abrir en Nueva Ventana</button>
+      <button id="btnOpenSameTab" class="btn-secondary">📋 Abrir Aquí</button>
+    </div>
+
+    <div id="statusBox" class="status-msg">Listo. Configura la URL de Apps Script y carga o crea tu Base Maestra de SKUs.</div>
 
     <div class="grid-2">
       <div class="card">
-        <h2>Fichas Registradas</h2>
+        <h2>Fichas Activas (Independientes por Departamento / Conteo)</h2>
         <div id="fichasList" class="fichas-list">
           <p style="color: var(--muted); font-size: 0.9rem;">Sin fichas cargadas aún.</p>
         </div>
       </div>
 
       <div class="card">
-        <h2>Resumen Rápido de Consolidación</h2>
-        <div id="summaryStats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px;">
+        <h2>Resumen de Consolidación y Base Maestra</h2>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px;">
           <div class="ficha-item" style="flex-direction: column; align-items: flex-start;">
-            <small>Total SKUs</small>
-            <strong id="statTotal" style="font-size: 1.3rem;">0</strong>
+            <small>Maestro SKUs</small>
+            <strong id="statMaestro" style="font-size: 1.25rem; color: #c4b5fd;">0</strong>
+          </div>
+          <div class="ficha-item" style="flex-direction: column; align-items: flex-start;">
+            <small>Total Conteos</small>
+            <strong id="statTotal" style="font-size: 1.25rem;">0</strong>
           </div>
           <div class="ficha-item" style="flex-direction: column; align-items: flex-start;">
             <small>Cuadrados</small>
-            <strong id="statOk" style="font-size: 1.3rem; color: #4ade80;">0</strong>
+            <strong id="statOk" style="font-size: 1.25rem; color: #4ade80;">0</strong>
           </div>
           <div class="ficha-item" style="flex-direction: column; align-items: flex-start;">
-            <small>Con Diferencia</small>
-            <strong id="statDiff" style="font-size: 1.3rem; color: #fbbf24;">0</strong>
+            <small>Diferencias</small>
+            <strong id="statDiff" style="font-size: 1.25rem; color: #fbbf24;">0</strong>
           </div>
         </div>
       </div>
@@ -136,12 +159,15 @@
     <div class="card">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
         <h2 style="margin: 0;">Data Consolidada</h2>
-        <input id="filterInput" type="text" placeholder="Filtrar por SKU, código, descripción o ficha..." style="max-width: 340px;" />
+        <input id="filterInput" type="text" placeholder="Filtrar por departamento, conteo #1/#2, SKU, código o ficha..." style="max-width: 380px;" />
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Departamento</th>
+              <th>Conteo</th>
+              <th>Operador</th>
               <th>Ficha</th>
               <th>SKU</th>
               <th>Código Barras</th>
@@ -153,7 +179,7 @@
             </tr>
           </thead>
           <tbody id="consolidatedBody">
-            <tr><td colspan="8" style="color: var(--muted); text-align: center;">Haz clic en "Conciliar y Alimentar Web" para cargar datos.</td></tr>
+            <tr><td colspan="11" style="color: var(--muted); text-align: center;">Haz clic en "Conciliar y Alimentar Web" para cargar datos.</td></tr>
           </tbody>
         </table>
       </div>
@@ -163,37 +189,91 @@
   <!-- Modal Crear Nueva Ficha -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
-      <h2>Crear Nueva Ficha de Conteo</h2>
+      <h2>Crear Nueva Ficha Independiente</h2>
       <div class="form-group">
-        <label for="fichaNombre">Nombre de la Ficha *</label>
-        <input id="fichaNombre" type="text" placeholder="Ej. Pasillo_01_Viveres" />
+        <label for="fichaDepto">Departamento / Área *</label>
+        <input id="fichaDepto" type="text" list="deptSuggestions" placeholder="Ej. Higiene, Confiteria, Viveres" />
+        <datalist id="deptSuggestions">
+          <option value="Higiene"></option>
+          <option value="Confiteria"></option>
+          <option value="Viveres"></option>
+          <option value="Charcuteria"></option>
+          <option value="Almacen"></option>
+        </datalist>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="fichaConteoNro">Número de Conteo</label>
+          <select id="fichaConteoNro">
+            <option value="1">Conteo 1</option>
+            <option value="2">Conteo 2</option>
+            <option value="3">Conteo 3 (Reconteo)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fichaOperador">Operador / Responsable</label>
+          <input id="fichaOperador" type="text" placeholder="Ej. Juan / Equipo A" />
+        </div>
       </div>
       <div class="form-group">
-        <label for="fichaUbicacion">Área / Ubicación</label>
-        <input id="fichaUbicacion" type="text" placeholder="Ej. Sala de Ventas / Almacén" />
+        <label for="fichaNombre">Nombre visible de la Ficha (opcional)</label>
+        <input id="fichaNombre" type="text" placeholder="Si lo dejas vacío se genera automáticamente" />
       </div>
       <div class="form-group">
-        <label for="fichaCsvInitial">Carga inicial opcional (CSV/TSV: SKU;CodigoBarras;Descripcion;StockSistema)</label>
-        <textarea id="fichaCsvInitial" rows="4" style="background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 0.85rem;" placeholder="1001;7591234567890;Arroz Blanco 1kg;24"></textarea>
+        <label style="flex-direction: row; align-items: center; gap: 8px; color: var(--text); cursor: pointer;">
+          <input id="chkLoadMaestro" type="checkbox" checked style="width: auto;" />
+          Precargar SKUs desde la Base Maestra (filtrados por el departamento indicado)
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="fichaCsvInitial">O pegar líneas manuales (SKU;CodigoBarras;Descripcion;StockSistema)</label>
+        <textarea id="fichaCsvInitial" rows="3" placeholder="1001;7591234567890;Jabon Liquido 1L;24"></textarea>
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
         <button id="btnCancelModal" class="btn-secondary">Cancelar</button>
-        <button id="btnConfirmCreate" class="btn-create">Crear y Abrir Ficha</button>
+        <button id="btnConfirmCreate" class="btn-create">Crear y Abrir en Nueva Ventana</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Base Maestra -->
+  <div id="maestroModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Cargar / Actualizar Base Maestra de SKUs</h2>
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        Pega filas separadas por punto y coma (;), coma (,) o tabulador (Tab) desde Excel:<br/>
+        <strong>SKU ; CodigoBarras ; Descripcion ; Departamento ; StockSistema</strong>
+      </p>
+      <div class="form-group">
+        <label for="maestroFileInput">O selecciona un archivo .CSV / .TXT</label>
+        <input id="maestroFileInput" type="file" accept=".csv,.txt" />
+      </div>
+      <div class="form-group">
+        <label for="maestroTextarea">Datos de la Base Maestra</label>
+        <textarea id="maestroTextarea" rows="7" placeholder="SKU001;7590001112223;Shampoo Anticaspa;Higiene;30
+SKU002;7590001112230;Chocolate Con Leche 100g;Confiteria;50"></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+        <button id="btnCancelMaestro" class="btn-secondary">Cerrar</button>
+        <button id="btnSaveMaestro" class="btn-maestro">Guardar Base Maestra en Sheets</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_URL_KEY = 'inv_apps_script_url';
-    const STORAGE_ACTIVE_FICHA = 'inv_active_ficha';
     const STORAGE_CONSOLIDATED = 'inv_consolidated_cache';
+    const STORAGE_MAESTRO_COUNT = 'inv_maestro_count_cache';
 
     const scriptUrlInput = document.getElementById('scriptUrlInput');
     const statusBox = document.getElementById('statusBox');
     const modalBackdrop = document.getElementById('modalBackdrop');
+    const maestroModal = document.getElementById('maestroModal');
+    const quickFichaSelect = document.getElementById('quickFichaSelect');
     const consolidatedBody = document.getElementById('consolidatedBody');
     const filterInput = document.getElementById('filterInput');
 
+    let fichasCache = [];
     let consolidatedRows = [];
 
     function setStatus(msg, isError = false) {
@@ -210,30 +290,19 @@
       return new Promise((resolve, reject) => {
         const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         params.callback = cbName;
-        const qs = new URLSearchParams(params).toString();
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error('Tiempo de espera agotado al consultar Apps Script.'));
-        }, 20000);
-
+        }, 25000);
         function cleanup() {
           clearTimeout(timer);
           delete window[cbName];
           if (script.parentNode) script.parentNode.removeChild(script);
         }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('Error de red al cargar JSONP desde Apps Script.'));
-        };
-
-        script.src = url + (url.includes('?') ? '&' : '?') + qs;
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('Error de red al consultar Apps Script.')); };
+        script.src = url + (url.includes('?') ? '&' : '?') + new URLSearchParams(params).toString();
         document.body.appendChild(script);
       });
     }
@@ -261,26 +330,62 @@
       }).filter(x => x.sku || x.codigo_barras || x.descripcion);
     }
 
+    function parseMaestroText(rawText) {
+      if (!rawText || !rawText.trim()) return [];
+      return rawText.trim().split(/\r?\n/).map(line => {
+        const parts = line.split(/[;,\t]/).map(s => s.trim());
+        return {
+          sku: parts[0] || '',
+          codigo_barras: parts[1] || '',
+          descripcion: parts[2] || '',
+          departamento: parts[3] || 'General',
+          stock_sistema: Number(parts[4] || 0)
+        };
+      }).filter(x => x.sku || x.codigo_barras || x.descripcion);
+    }
+
+    function buildFichaUrl(fichaId) {
+      const urlParam = encodeURIComponent(getUrl());
+      const fichaParam = encodeURIComponent(fichaId);
+      return `ficha.html?ficha=${fichaParam}&api=${urlParam}`;
+    }
+
+    function openFichaWindow(fichaId, newWindow = true) {
+      if (!fichaId) {
+        return setStatus('Selecciona primero una ficha de la lista.', true);
+      }
+      const targetUrl = buildFichaUrl(fichaId);
+      if (newWindow) {
+        const winName = 'ficha_' + fichaId.replace(/[^a-zA-Z0-9_]/g, '_');
+        window.open(targetUrl, winName, 'noopener,noreferrer');
+      } else {
+        window.location.href = targetUrl;
+      }
+    }
+
     function renderFichas(fichas) {
+      fichasCache = fichas || [];
       const box = document.getElementById('fichasList');
-      if (!fichas || !fichas.length) {
+
+      quickFichaSelect.innerHTML = '<option value="">-- Selecciona una ficha --</option>' +
+        fichasCache.map(f => `<option value="${escapeHtml(f.id)}">[${escapeHtml(f.departamento || 'General')} · Conteo ${escapeHtml(f.conteo_nro || '1')}] ${escapeHtml(f.nombre)}</option>`).join('');
+
+      if (!fichasCache.length) {
         box.innerHTML = '<p style="color: var(--muted); font-size: 0.9rem;">No hay fichas registradas aún.</p>';
         return;
       }
-      box.innerHTML = fichas.map(f => `
+
+      box.innerHTML = fichasCache.map(f => `
         <div class="ficha-item">
           <div>
             <strong>${escapeHtml(f.nombre)}</strong>
-            <small>ID: ${escapeHtml(f.id)} · Ubicación: ${escapeHtml(f.ubicacion || '-')} · SKUs: ${f.total_items || 0}</small>
+            <small>Depto: <strong>${escapeHtml(f.departamento || 'General')}</strong> · Conteo #${escapeHtml(f.conteo_nro || '1')} · Op: ${escapeHtml(f.operador || '-')} · SKUs: ${f.total_items || 0}</small>
           </div>
-          <button class="btn-secondary" onclick="openFicha('${escapeJs(f.id)}')">Abrir</button>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-create" onclick="openFichaWindow('${escapeJs(f.id)}', true)">🪟 Ventana</button>
+          </div>
         </div>
       `).join('');
-    }
-
-    function openFicha(fichaId) {
-      localStorage.setItem(STORAGE_ACTIVE_FICHA, fichaId);
-      window.location.href = 'ficha.html?ficha=' + encodeURIComponent(fichaId);
     }
 
     function renderConsolidated() {
@@ -290,7 +395,10 @@
             String(r.sku).toLowerCase().includes(q) ||
             String(r.codigo_barras).toLowerCase().includes(q) ||
             String(r.descripcion).toLowerCase().includes(q) ||
-            String(r.ficha_nombre).toLowerCase().includes(q)
+            String(r.departamento).toLowerCase().includes(q) ||
+            String(r.conteo_nro).toLowerCase().includes(q) ||
+            String(r.operador).toLowerCase().includes(q) ||
+            String(r.ficha_nombre || r.ficha_id).toLowerCase().includes(q)
           )
         : consolidatedRows;
 
@@ -303,16 +411,19 @@
       document.getElementById('statDiff').textContent = diffCount;
 
       if (!filtered.length) {
-        consolidatedBody.innerHTML = '<tr><td colspan="8" style="color: var(--muted); text-align: center;">No hay registros para mostrar.</td></tr>';
+        consolidatedBody.innerHTML = '<tr><td colspan="11" style="color: var(--muted); text-align: center;">No hay registros para mostrar.</td></tr>';
         return;
       }
 
-      consolidatedBody.innerHTML = filtered.slice(0, 2000).map(r => {
+      consolidatedBody.innerHTML = filtered.slice(0, 2500).map(r => {
         const diff = Number(r.diferencia || 0);
         const badgeClass = diff === 0 ? 'b-ok' : (diff > 0 ? 'b-over' : 'b-under');
         const badgeText = diff === 0 ? 'CUADRADO' : (diff > 0 ? '+' + diff : String(diff));
         return `
           <tr>
+            <td>${escapeHtml(r.departamento || '-')}</td>
+            <td>Conteo ${escapeHtml(r.conteo_nro || '1')}</td>
+            <td>${escapeHtml(r.operador || '-')}</td>
             <td>${escapeHtml(r.ficha_nombre || r.ficha_id)}</td>
             <td>${escapeHtml(r.sku)}</td>
             <td>${escapeHtml(r.codigo_barras)}</td>
@@ -344,9 +455,19 @@
       loadInitialData();
     });
 
+    document.getElementById('btnRefreshAll').addEventListener('click', loadInitialData);
+
+    document.getElementById('btnOpenNewWindow').addEventListener('click', () => {
+      openFichaWindow(quickFichaSelect.value, true);
+    });
+
+    document.getElementById('btnOpenSameTab').addEventListener('click', () => {
+      openFichaWindow(quickFichaSelect.value, false);
+    });
+
     document.getElementById('btnOpenModal').addEventListener('click', () => {
       modalBackdrop.classList.add('open');
-      document.getElementById('fichaNombre').focus();
+      document.getElementById('fichaDepto').focus();
     });
 
     document.getElementById('btnCancelModal').addEventListener('click', () => {
@@ -354,37 +475,87 @@
     });
 
     document.getElementById('btnConfirmCreate').addEventListener('click', async () => {
+      const departamento = document.getElementById('fichaDepto').value.trim();
+      const conteo_nro = document.getElementById('fichaConteoNro').value;
+      const operador = document.getElementById('fichaOperador').value.trim();
       const nombre = document.getElementById('fichaNombre').value.trim();
-      const ubicacion = document.getElementById('fichaUbicacion').value.trim();
+      const cargar_desde_maestro = document.getElementById('chkLoadMaestro').checked;
       const items = parseInitialItems(document.getElementById('fichaCsvInitial').value);
 
-      if (!nombre) return setStatus('Debes escribir un nombre para la nueva ficha.', true);
+      if (!departamento && !nombre) {
+        return setStatus('Indica al menos un departamento o nombre de ficha.', true);
+      }
       const url = getUrl();
       if (!url) return setStatus('Primero configura la URL de Apps Script.', true);
 
       modalBackdrop.classList.remove('open');
-      setStatus('Creando ficha en Google Sheets...');
+      setStatus('Creando ficha independiente en Google Sheets...');
 
       try {
         const res = await postRequest(url, {
           action: 'create_ficha',
+          departamento: departamento || 'General',
+          conteo_nro,
+          operador,
           nombre,
-          ubicacion,
+          cargar_desde_maestro,
           items
         });
         if (!res.ok) throw new Error(res.error || 'No se pudo crear la ficha.');
-        localStorage.setItem(STORAGE_ACTIVE_FICHA, res.ficha.id);
-        setStatus('Ficha creada: ' + res.ficha.nombre + '. Redirigiendo a ficha.html...');
-        window.location.href = 'ficha.html?ficha=' + encodeURIComponent(res.ficha.id);
+        setStatus(`Ficha creada (${res.ficha.nombre}). Abriendo ventana independiente...`);
+        await loadInitialData();
+        openFichaWindow(res.ficha.id, true);
       } catch (err) {
         setStatus('Error al crear ficha: ' + err.message, true);
+      }
+    });
+
+    document.getElementById('btnOpenMaestroModal').addEventListener('click', () => {
+      maestroModal.classList.add('open');
+    });
+
+    document.getElementById('btnCancelMaestro').addEventListener('click', () => {
+      maestroModal.classList.remove('open');
+    });
+
+    document.getElementById('maestroFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('maestroTextarea').value = String(ev.target.result || '');
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnSaveMaestro').addEventListener('click', async () => {
+      const url = getUrl();
+      if (!url) return setStatus('Primero configura la URL de Apps Script.', true);
+      const items = parseMaestroText(document.getElementById('maestroTextarea').value);
+      if (!items.length) return setStatus('Pega o carga al menos un registro en la Base Maestra.', true);
+
+      maestroModal.classList.remove('open');
+      setStatus(`Subiendo ${items.length} registros a Maestro_Productos en Google Sheets...`);
+
+      try {
+        const res = await postRequest(url, {
+          action: 'upload_maestro',
+          replace_all: true,
+          items
+        });
+        if (!res.ok) throw new Error(res.error || 'Error al guardar Base Maestra.');
+        document.getElementById('statMaestro').textContent = res.total_maestro || items.length;
+        localStorage.setItem(STORAGE_MAESTRO_COUNT, String(res.total_maestro || items.length));
+        setStatus(`Base Maestra actualizada con ${res.total_maestro || items.length} SKUs.`);
+      } catch (err) {
+        setStatus('Error al subir Base Maestra: ' + err.message, true);
       }
     });
 
     document.getElementById('btnReconcile').addEventListener('click', async () => {
       const url = getUrl();
       if (!url) return setStatus('Primero configura la URL de Apps Script.', true);
-      setStatus('Conciliando fichas y alimentando Data Consolidada...');
+      setStatus('Conciliando todas las fichas independientes y alimentando Data Consolidada...');
 
       try {
         const rec = await postRequest(url, { action: 'reconcile_to_web' });
@@ -396,7 +567,7 @@
         consolidatedRows = dataRes.rows || [];
         localStorage.setItem(STORAGE_CONSOLIDATED, JSON.stringify(consolidatedRows));
         renderConsolidated();
-        setStatus(`Conciliación completada (${rec.registros_consolidados} registros en Data Consolidada).`);
+        setStatus(`Conciliación lista (${rec.registros_consolidados} registros en Data Consolidada).`);
       } catch (err) {
         setStatus('Error en conciliación: ' + err.message, true);
       }
@@ -407,6 +578,9 @@
     async function loadInitialData() {
       const savedUrl = localStorage.getItem(STORAGE_URL_KEY) || '';
       if (savedUrl && !scriptUrlInput.value) scriptUrlInput.value = savedUrl;
+
+      const cachedMaestro = localStorage.getItem(STORAGE_MAESTRO_COUNT);
+      if (cachedMaestro) document.getElementById('statMaestro').textContent = cachedMaestro;
 
       const cachedRows = localStorage.getItem(STORAGE_CONSOLIDATED);
       if (cachedRows) {
@@ -420,15 +594,21 @@
       if (!url) return;
 
       try {
-        const [fichasRes, consRes] = await Promise.all([
+        const [fichasRes, consRes, maestroRes] = await Promise.all([
           jsonpRequest(url, { action: 'list_fichas' }),
-          jsonpRequest(url, { action: 'get_consolidated' })
+          jsonpRequest(url, { action: 'get_consolidated' }),
+          jsonpRequest(url, { action: 'get_maestro', offset: 0, limit: 1 })
         ]);
         if (fichasRes && fichasRes.ok) renderFichas(fichasRes.fichas || []);
         if (consRes && consRes.ok) {
           consolidatedRows = consRes.rows || [];
           localStorage.setItem(STORAGE_CONSOLIDATED, JSON.stringify(consolidatedRows));
           renderConsolidated();
+        }
+        if (maestroRes && maestroRes.ok) {
+          const totalM = Number(maestroRes.total || 0);
+          document.getElementById('statMaestro').textContent = totalM;
+          localStorage.setItem(STORAGE_MAESTRO_COUNT, String(totalM));
         }
         setStatus('Sincronizado con Google Sheets.');
       } catch (err) {
