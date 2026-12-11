@@ -144,6 +144,43 @@
       box-shadow: 0 0 6px #22c55e;
     }
 
+
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cloud-pill.online {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .cloud-pill.syncing {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .cloud-pill.offline {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
     /* TABS NAVIGATION */
     .tabs-bar {
       background: var(--surface);
@@ -701,6 +738,12 @@
     </div>
 
     <div class="topbar-controls">
+      <!-- CONEXIÓN EN TIEMPO REAL GOOGLE SHEETS -->
+      <button id="cloudStatusPill" class="cloud-pill offline" onclick="openCloudConfigModal()" title="Configurar o sincronizar en tiempo real con Google Sheets (INV GARIBALDI)">
+        <span class="cloud-dot"></span>
+        <span id="cloudStatusText">Conectar Google Sheet</span>
+      </button>
+
       <!-- INDICADOR GUARDADO EN TIEMPO REAL -->
       <div id="realtimeSavePill" class="save-pill" title="Todos tus conteos y ediciones se guardan automáticamente en tiempo real">
         <span class="save-dot"></span>
@@ -787,6 +830,8 @@
               <input type="file" accept=".xlsx,.xls,.xlsm,.csv,.txt" style="display:none;" onchange="handleFileImport(event, 'DATA')" />
             </label>
             <button class="btn btn-success" onclick="openPasteModal('DATA')">📋 Pegar desde Excel</button>
+            <button class="btn btn-purple" onclick="pullDataFromSheet(true)" title="Descargar catálogo DATA desde Google Sheets">☁️⬇️ Bajar DATA de Sheet</button>
+            <button class="btn btn-warning" onclick="pushDataToSheet()" title="Subir el catálogo DATA actual hacia Google Sheets">☁️⬆️ Subir DATA a Sheet</button>
             <button class="btn" onclick="openAddDataModal()">➕ Agregar Producto Manual</button>
             <button class="btn" onclick="relinkAllFromData()" title="Actualizar filas de Conteo 1 y 2 usando DATA">🔄 Re-vincular Conteos</button>
             <button class="btn btn-ghost" onclick="clearDataOnly()">🗑️ Vaciar DATA</button>
@@ -1459,6 +1504,59 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL CONEXIÓN GOOGLE SHEETS EN TIEMPO REAL ==================== -->
+  <div class="modal-backdrop" id="cloudConfigModal">
+    <div class="modal" style="max-width:620px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">☁️ Conexión Online en Tiempo Real — Google Sheets (INV GARIBALDI)</div>
+          <div class="card-subtitle">Conecta el enlace de tu Apps Script para que Persona 1, Persona 2 y Auditor trabajen simultáneamente en vivo y lean la DATA maestra desde Google Sheets.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('cloudConfigModal')">✖</button>
+      </div>
+
+      <div style="display:grid; gap:12px;">
+        <div>
+          <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">URL de Implementación Web (Google Apps Script) *</label>
+          <input id="cloudScriptUrlInput" class="input mono" type="url" style="width:100%;" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">
+            Pega aquí la URL que termina en <code>/exec</code> (la misma URL sirve para el equipo de Persona 1, Persona 2 y Auditor).
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">Frecuencia de sincronización</label>
+            <select id="cloudPollIntervalSel" class="select" style="width:100%;">
+              <option value="2500">⚡ Cada 2.5 segundos (Ultra rápido)</option>
+              <option value="4000" selected>🔄 Cada 4 segundos (Recomendado)</option>
+              <option value="7000">🐢 Cada 7 segundos (Ahorro de datos)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">Enlace directo para compartir al equipo</label>
+            <button class="btn btn-purple" style="width:100%;" onclick="copyShareableTeamLink()">🔗 Copiar Link Ya Conectado</button>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-bottom:0; font-size:12px;">
+          <div>
+            <strong>💡 Truco para tu equipo:</strong> Una vez guardes la URL aquí, pulsa <strong>"🔗 Copiar Link Ya Conectado"</strong> y mándalo por WhatsApp. Cuando Persona 1 o Persona 2 abran ese link en su teléfono o PC, ¡se conectará automáticamente sin tener que pegar nada!
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; margin-top:4px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success" onclick="saveCloudConfigAndConnect()">✅ Guardar y Conectar Ahora</button>
+            <button class="btn" onclick="forceFullCloudSync()">🔄 Sincronizar Todo Ahora</button>
+          </div>
+          <button class="btn btn-ghost" onclick="disconnectCloud()">Desconectar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <script>
@@ -1714,6 +1812,7 @@
       rebuildConteoIndexes(1);
       rebuildConteoIndexes(2);
       renderAll();
+      initCloudConfig();
 
       setTimeout(() => {
         const activeScanner = state.roleMode === 'C2'
@@ -3066,6 +3165,7 @@
       const signStr = delta > 0 ? `+${delta}` : `${delta}`;
       addLog(`Conteo_${cNum}`, 'CONTEO REGISTRADO', row, locLabels[locKey], prevTotal, signStr, newTotal, `${locLabels[locKey]}: ${base} (${signStr}) = ${nextCell}`);
       scheduleSaveState();
+      pushConteoRowToCloud(cNum, row);
 
       if (returnToScanner) {
         activeScannedRowId[cNum] = null;
@@ -3169,6 +3269,10 @@
     }
 
     function deleteConteoRow(cNum, rowId) {
+      const targetRow = conteoIndex[cNum].byId.get(rowId);
+      if (targetRow && targetRow.stellar && cloudCfg.url) {
+        cloudPost({ action: 'delete_row', conteoNum: cNum, stellar: normCode(targetRow.stellar) }).catch(() => {});
+      }
       if (cNum === 1) state.conteo1 = state.conteo1.filter(r => r.id !== rowId);
       else state.conteo2 = state.conteo2.filter(r => r.id !== rowId);
       rebuildConteoIndexes(cNum);
@@ -3204,6 +3308,7 @@
       }
       rebuildConteoIndexes(toNum);
       saveStateNow();
+      pushBulkConteoToCloud(toNum, 'MERGE');
       renderConteoTable(toNum);
       toast(`Se copiaron ${added} productos nuevos hacia Conteo_${toNum}.`, 'success');
     }
@@ -3507,6 +3612,10 @@
       const m = lookupMaster(st) || { stellar: st, product: '' };
       addLog(`Consolidado_${loc}`, 'CONTEO 3 AUDITORIA', m, loc, '', trimmed === '' ? 'Borrado' : numVal(trimmed), trimmed === '' ? 'REVISAR' : numVal(trimmed), 'Desempate Conteo 3');
       saveStateNow();
+      if (cloudCfg.url) {
+        const u = document.getElementById('cfgUserName')?.value.trim() || state.userName || 'Auditor';
+        cloudPost({ action: 'upsert_c3', stellar: st, c3: state.conteo3[st], user: u }).catch(() => {});
+      }
       renderConsolidadoUbicacion();
     }
 
@@ -4023,6 +4132,7 @@
         rebuildConteoIndexes(cNum);
         addLog(`Conteo_${cNum}`, 'IMPORTACION MASIVA', null, '', '', added, list.length, `Se agregaron ${added} filas`);
         saveStateNow();
+        pushBulkConteoToCloud(cNum, mode === 'REPLACE' ? 'REPLACE' : 'MERGE');
         renderConteoTable(cNum);
         toast(`Se importaron ${added.toLocaleString('es-VE')} productos en Conteo_${cNum}.`, 'success');
       }
@@ -4352,6 +4462,7 @@
       rebuildConteoIndexes(1);
       rebuildConteoIndexes(2);
       saveStateNow(true);
+      if (cloudCfg.url) { cloudPost({ action: 'reset_conteos' }).catch(() => {}); }
       renderAll();
       toast('Plantilla reiniciada y 100% limpia.', 'success');
     }
@@ -4369,6 +4480,385 @@
       renderCargaStellar();
     });
     document.getElementById('cfgUserName').addEventListener('change', () => saveStateNow());
+
+
+    /* =========================================================================
+       MOTOR DE SINCRONIZACIÓN EN TIEMPO REAL CON GOOGLE SHEETS (APPS SCRIPT)
+       ========================================================================= */
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNP8FEBvSij1TagbaUeIqDnboIoQex-KMt6rmkNH1cuvhCzwryyosbiUcL6GmAeI2e/exec';
+
+    let cloudCfg = {
+      url: DEFAULT_APPS_SCRIPT_URL,
+      pollMs: 4000,
+      revs: { rev_c1: 0, rev_c2: 0, rev_c3: 0, rev_data: 0 }
+    };
+    let cloudPollTimer = null;
+    let cloudIsPolling = false;
+    let cloudPendingPushCount = 0;
+
+    function initCloudConfig() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const apiFromLink = urlParams.get('api');
+        const roleFromLink = urlParams.get('rol');
+        if (apiFromLink && apiFromLink.startsWith('http')) {
+          localStorage.setItem('stellar_cloud_url', apiFromLink.trim());
+        }
+        if (roleFromLink && ['C1', 'C2', 'BOTH'].includes(roleFromLink.toUpperCase())) {
+          state.roleMode = roleFromLink.toUpperCase();
+          document.getElementById('cfgRoleMode').value = state.roleMode;
+          applyRoleVisuals();
+        }
+      } catch (e) {}
+
+      const savedUrl = localStorage.getItem('stellar_cloud_url') || DEFAULT_APPS_SCRIPT_URL;
+      const savedPoll = Number(localStorage.getItem('stellar_cloud_poll') || 4000);
+      cloudCfg.url = savedUrl.trim();
+      cloudCfg.pollMs = savedPoll >= 1500 ? savedPoll : 4000;
+
+      if (cloudCfg.url) {
+        updateCloudPill('syncing', 'Conectando Sheet...');
+        startCloudPolling();
+        pullFullFromCloud(true);
+      } else {
+        updateCloudPill('offline', 'Conectar Google Sheet');
+      }
+    }
+
+    function updateCloudPill(statusClass, text) {
+      const pill = document.getElementById('cloudStatusPill');
+      const lbl = document.getElementById('cloudStatusText');
+      if (!pill || !lbl) return;
+      pill.className = 'cloud-pill ' + statusClass;
+      lbl.textContent = text;
+    }
+
+    function openCloudConfigModal() {
+      document.getElementById('cloudScriptUrlInput').value = cloudCfg.url || '';
+      document.getElementById('cloudPollIntervalSel').value = String(cloudCfg.pollMs || 4000);
+      document.getElementById('cloudConfigModal').classList.add('open');
+    }
+
+    function saveCloudConfigAndConnect() {
+      const urlVal = document.getElementById('cloudScriptUrlInput').value.trim();
+      const pollVal = Number(document.getElementById('cloudPollIntervalSel').value || 4000);
+      if (!urlVal || !urlVal.startsWith('http')) {
+        toast('Pega una URL válida de Google Apps Script (empieza con https://script.google.com/...).', 'warn');
+        return;
+      }
+      cloudCfg.url = urlVal;
+      cloudCfg.pollMs = pollVal;
+      cloudCfg.revs = { rev_c1: 0, rev_c2: 0, rev_c3: 0, rev_data: 0 };
+      localStorage.setItem('stellar_cloud_url', urlVal);
+      localStorage.setItem('stellar_cloud_poll', String(pollVal));
+
+      closeModal('cloudConfigModal');
+      startCloudPolling();
+      pullFullFromCloud(false);
+    }
+
+    function disconnectCloud() {
+      cloudCfg.url = '';
+      localStorage.removeItem('stellar_cloud_url');
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      updateCloudPill('offline', 'Conectar Google Sheet');
+      closeModal('cloudConfigModal');
+      toast('Desconectado de Google Sheets (modo local activo).', 'warn');
+    }
+
+    function copyShareableTeamLink() {
+      const urlVal = (document.getElementById('cloudScriptUrlInput')?.value || cloudCfg.url || '').trim();
+      if (!urlVal) {
+        toast('Primero pega y guarda la URL del Apps Script.', 'warn');
+        return;
+      }
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?api=${encodeURIComponent(urlVal)}`;
+      navigator.clipboard?.writeText(shareUrl);
+      toast('¡Link conectado copiado! Compártelo con Persona 1 y Persona 2.', 'success');
+    }
+
+    function startCloudPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!cloudCfg.url) return;
+      cloudPollTimer = setInterval(() => {
+        pollCloudChanges();
+      }, cloudCfg.pollMs);
+    }
+
+    async function cloudGet(paramsObj) {
+      if (!cloudCfg.url) return null;
+      const qs = new URLSearchParams(paramsObj).toString();
+      const sep = cloudCfg.url.includes('?') ? '&' : '?';
+      const res = await fetch(cloudCfg.url + sep + qs, { method: 'GET', cache: 'no-store' });
+      return await res.json();
+    }
+
+    async function cloudPost(payloadObj) {
+      if (!cloudCfg.url) return null;
+      cloudPendingPushCount++;
+      updateCloudPill('syncing', 'Guardando en vivo...');
+      try {
+        const res = await fetch(cloudCfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payloadObj)
+        });
+        const data = await res.json();
+        if (data && data.ok && data.revs) {
+          cloudCfg.revs = Object.assign(cloudCfg.revs, data.revs);
+        }
+        return data;
+      } finally {
+        cloudPendingPushCount = Math.max(0, cloudPendingPushCount - 1);
+        if (cloudPendingPushCount === 0 && cloudCfg.url) {
+          updateCloudPill('online', 'En vivo • Google Sheet');
+        }
+      }
+    }
+
+    function mergeRemoteConteoIntoLocal(cNum, remoteRows) {
+      if (!Array.isArray(remoteRows)) return;
+      const localList = cNum === 1 ? state.conteo1 : state.conteo2;
+      const localBySt = new Map(localList.map(r => [normCode(r.stellar), r]));
+      const activeEl = document.activeElement;
+      const activeInputId = activeEl && activeEl.id ? activeEl.id : '';
+
+      const nextList = [];
+      for (const rem of remoteRows) {
+        const st = normCode(rem.stellar);
+        if (!st) continue;
+        const existing = localBySt.get(st);
+        const rowId = existing ? existing.id : uid();
+        const master = lookupMaster(st) || lookupMaster(rem.barcode);
+
+        const rowObj = {
+          id: rowId,
+          stellar: st,
+          barcode: rem.barcode || existing?.barcode || master?.barcode || '-',
+          product: rem.product || existing?.product || master?.product || '(Sin descripción)',
+          dept: rem.dept || existing?.dept || master?.dept || '',
+          group: rem.group || existing?.group || master?.group || '',
+          subgroup: rem.subgroup || existing?.subgroup || master?.subgroup || '',
+          almacen: numVal(rem.almacen),
+          bodega: numVal(rem.bodega),
+          piso: numVal(rem.piso),
+          merma: numVal(rem.merma),
+          ubicacion: rem.ubicacion || existing?.ubicacion || 'Online'
+        };
+
+        if (existing && activeInputId.startsWith(`qty-${cNum}-${rowId}-`)) {
+          rowObj.almacen = existing.almacen;
+          rowObj.bodega = existing.bodega;
+          rowObj.piso = existing.piso;
+          rowObj.merma = existing.merma;
+        }
+        nextList.push(rowObj);
+      }
+
+      if (cNum === 1) state.conteo1 = nextList;
+      else state.conteo2 = nextList;
+
+      rebuildConteoIndexes(cNum);
+    }
+
+    async function pullFullFromCloud(silent = false) {
+      if (!cloudCfg.url) return;
+      updateCloudPill('syncing', 'Sincronizando Sheet...');
+      try {
+        const res = await cloudGet({ action: 'full' });
+        if (!res || !res.ok) {
+          updateCloudPill('offline', 'Error de conexión');
+          if (!silent) toast('No se pudo conectar con Google Sheet: ' + (res?.error || 'Verifica la URL'), 'danger');
+          return;
+        }
+
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          state.data = res.data;
+          rebuildDataIndexes();
+        }
+        if (Array.isArray(res.conteo1)) {
+          mergeRemoteConteoIntoLocal(1, res.conteo1);
+        }
+        if (Array.isArray(res.conteo2)) {
+          mergeRemoteConteoIntoLocal(2, res.conteo2);
+        }
+        if (res.conteo3 && typeof res.conteo3 === 'object') {
+          state.conteo3 = res.conteo3;
+        }
+        if (res.revs) {
+          cloudCfg.revs = Object.assign(cloudCfg.revs, res.revs);
+          if (res.revs.sweepName && !document.getElementById('cfgSweepName').value) {
+            document.getElementById('cfgSweepName').value = res.revs.sweepName;
+            state.sweepName = res.revs.sweepName;
+          }
+        }
+
+        saveStateNow(true);
+        renderAll();
+        updateCloudPill('online', 'En vivo • Google Sheet');
+        if (!silent) {
+          toast(`Conectado: ${state.data.length} SKUs en DATA, ${state.conteo1.length} en C1, ${state.conteo2.length} en C2.`, 'success');
+        }
+      } catch (err) {
+        updateCloudPill('offline', 'Sin conexión Sheet');
+        if (!silent) toast('Error de red al conectar con Google Apps Script.', 'danger');
+      }
+    }
+
+    async function forceFullCloudSync() {
+      closeModal('cloudConfigModal');
+      await pullFullFromCloud(false);
+    }
+
+    async function pollCloudChanges() {
+      if (!cloudCfg.url || cloudIsPolling || cloudPendingPushCount > 0) return;
+      cloudIsPolling = true;
+      try {
+        const res = await cloudGet({
+          action: 'poll',
+          rev_c1: cloudCfg.revs.rev_c1 || 0,
+          rev_c2: cloudCfg.revs.rev_c2 || 0,
+          rev_c3: cloudCfg.revs.rev_c3 || 0,
+          rev_data: cloudCfg.revs.rev_data || 0
+        });
+        if (!res || !res.ok) {
+          updateCloudPill('offline', 'Reconectando...');
+          return;
+        }
+        updateCloudPill('online', 'En vivo • Google Sheet');
+
+        if (res.changed) {
+          if (Array.isArray(res.data)) {
+            state.data = res.data;
+            rebuildDataIndexes();
+          }
+          if (Array.isArray(res.conteo1)) {
+            mergeRemoteConteoIntoLocal(1, res.conteo1);
+          }
+          if (Array.isArray(res.conteo2)) {
+            mergeRemoteConteoIntoLocal(2, res.conteo2);
+          }
+          if (res.conteo3 && typeof res.conteo3 === 'object') {
+            state.conteo3 = res.conteo3;
+          }
+          if (res.revs) {
+            cloudCfg.revs = Object.assign(cloudCfg.revs, res.revs);
+          }
+          saveStateNow(false);
+          renderAll();
+        }
+      } catch (e) {
+        updateCloudPill('offline', 'Sin red (modo local)');
+      } finally {
+        cloudIsPolling = false;
+      }
+    }
+
+    function pushConteoRowToCloud(cNum, rowObj) {
+      if (!cloudCfg.url || !rowObj || !normCode(rowObj.stellar)) return;
+      const user = document.getElementById('cfgUserName')?.value.trim() || state.userName || 'Analista';
+      const sweepName = document.getElementById('cfgSweepName')?.value.trim() || state.sweepName || '';
+      cloudPost({
+        action: 'upsert_row',
+        conteoNum: cNum,
+        user: user,
+        sweepName: sweepName,
+        row: {
+          stellar: normCode(rowObj.stellar),
+          barcode: rowObj.barcode || '-',
+          product: rowObj.product || '',
+          dept: rowObj.dept || '',
+          group: rowObj.group || '',
+          subgroup: rowObj.subgroup || '',
+          almacen: numVal(rowObj.almacen),
+          bodega: numVal(rowObj.bodega),
+          piso: numVal(rowObj.piso),
+          merma: numVal(rowObj.merma),
+          ubicacion: rowObj.ubicacion || 'Online'
+        }
+      }).catch(() => {});
+    }
+
+    function pushBulkConteoToCloud(cNum, mode = 'REPLACE') {
+      if (!cloudCfg.url) return;
+      const list = cNum === 1 ? state.conteo1 : state.conteo2;
+      const user = document.getElementById('cfgUserName')?.value.trim() || state.userName || 'Analista';
+      const sweepName = document.getElementById('cfgSweepName')?.value.trim() || state.sweepName || '';
+      cloudPost({
+        action: 'bulk_conteo',
+        conteoNum: cNum,
+        mode: mode,
+        user: user,
+        sweepName: sweepName,
+        rows: list.map(r => ({
+          stellar: normCode(r.stellar),
+          barcode: r.barcode || '-',
+          product: r.product || '',
+          dept: r.dept || '',
+          group: r.group || '',
+          subgroup: r.subgroup || '',
+          almacen: numVal(r.almacen),
+          bodega: numVal(r.bodega),
+          piso: numVal(r.piso),
+          merma: numVal(r.merma),
+          ubicacion: r.ubicacion || 'Online'
+        }))
+      }).catch(() => {});
+    }
+
+    async function pullDataFromSheet(showToast = true) {
+      if (!cloudCfg.url) {
+        openCloudConfigModal();
+        toast('Primero conecta la URL de tu Google Sheet.', 'warn');
+        return;
+      }
+      updateCloudPill('syncing', 'Descargando DATA...');
+      try {
+        const res = await cloudGet({ action: 'data' });
+        if (res && res.ok && Array.isArray(res.data)) {
+          state.data = res.data;
+          if (res.revs) cloudCfg.revs = Object.assign(cloudCfg.revs, res.revs);
+          rebuildDataIndexes();
+          relinkAllFromData(true);
+          saveStateNow(true);
+          renderDataTable();
+          updateCloudPill('online', 'En vivo • Google Sheet');
+          if (showToast) toast(`DATA maestra descargada: ${state.data.length.toLocaleString('es-VE')} productos.`, 'success');
+        }
+      } catch (e) {
+        updateCloudPill('offline', 'Error descargando DATA');
+        toast('Error al descargar DATA desde Google Sheets.', 'danger');
+      }
+    }
+
+    async function pushDataToSheet() {
+      if (!cloudCfg.url) {
+        openCloudConfigModal();
+        toast('Primero conecta la URL de tu Google Sheet.', 'warn');
+        return;
+      }
+      if (state.data.length === 0) {
+        toast('La tabla DATA local está vacía.', 'warn');
+        return;
+      }
+      if (!confirm(`¿Subir los ${state.data.length.toLocaleString('es-VE')} productos de DATA hacia la pestaña DATA de Google Sheets?`)) return;
+      toast('Subiendo catálogo DATA a Google Sheets...', 'info');
+      try {
+        const res = await cloudPost({
+          action: 'upload_data',
+          mode: 'REPLACE',
+          rows: state.data
+        });
+        if (res && res.ok) {
+          toast(`¡Listo! ${res.count.toLocaleString('es-VE')} productos alojados en Google Sheets (DATA).`, 'success');
+        } else {
+          toast('Error al subir DATA: ' + (res?.error || ''), 'danger');
+        }
+      } catch (e) {
+        toast('Error de conexión al subir DATA.', 'danger');
+      }
+    }
 
     // Inicializar
     loadState();
