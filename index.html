@@ -2026,8 +2026,8 @@
       </div>
       <div style="display:grid; gap:10px;">
         <div>
-          <label style="font-size:11.5px; font-weight:700;">Endpoint de Conexión Nube (automático en Vercel: <code>/api/cloud</code>):</label>
-          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="/api/cloud (Proxy Vercel seguro) o URL /exec opcional" />
+          <label style="font-size:11.5px; font-weight:700;">URL Web App de Google Apps Script (/exec — preconfigurada):</label>
+          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
@@ -2052,7 +2052,7 @@
           <button type="button" class="btn" onclick="closeModal('cloudConfigModal'); pullDataMaestroFromCloud(true)">⬇️ Descargar DATA</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn btn-sm" onclick="resetDefaultCloudUrl()" title="Restaurar conexión automática (/api/cloud)">🔄 Conexión por Defecto</button>
+          <button type="button" class="btn btn-sm" onclick="resetDefaultCloudUrl()" title="Restaurar URL /exec preconfigurada de Garibaldi">🔄 Restaurar URL Garibaldi</button>
           <button type="button" class="btn" onclick="closeModal('cloudConfigModal')">Cancelar</button>
           <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Guardar y Conectar</button>
         </div>
@@ -4978,20 +4978,17 @@
     /* =========================================================================
        COLA ANTI-DUPLICADOS EN LOCALSTORAGE (ID_Evento + ackIds)
        ========================================================================= */
-    // Conexión automática sin enviar URLs:
-    // - En Vercel (https://invgaribaldi.vercel.app) usa el proxy seguro '/api/cloud' (lee GAS_CLOUD_URL en Vercel).
-    // - Si despliegas solo index.html sin api/cloud.js, pega tu URL '/exec' en DIRECT_EXEC_URL una sola vez.
-    const DIRECT_EXEC_URL = "";
-    const DEFAULT_CLOUD_URL = DIRECT_EXEC_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? '/api/cloud' : '');
+    // URL /exec de Google Apps Script integrada directamente (sin archivos adicionales ni envíos de URL)
+    const DEFAULT_CLOUD_URL = "https://script.google.com/macros/s/AKfycby92NFlThauaLs8qiHIa7oGuzvN9STQM0cJQT6iznH2zvgCpHM_JcaPSWSwX4TSb_aT/exec";
     const CLOUD_POLL_MS = 5000;
     const CLOUD_FLUSH_MS = 1200;
 
     function isValidCloudEndpoint(url) {
       const u = String(url || '').trim();
-      return Boolean(u && (u.startsWith('/') || u.includes('/exec')));
+      return Boolean(u && u.includes('/exec'));
     }
 
-    // Garantiza conexión automática para todos los dispositivos sin enviar enlaces ni exponer la URL /exec
+    // Garantiza conexión automática inmediata para todos los dispositivos en Sede Garibaldi
     (function ensureDefaultCloudConnection() {
       try {
         const appliedRef = localStorage.getItem('stellar_garibaldi_cloud_default_url_ref') || '';
@@ -5405,11 +5402,6 @@
           cache: 'no-store'
         });
         const data = await resp.json();
-        if (data && data.config_missing) {
-          setCloudPill('error', 'Falta GAS_CLOUD_URL');
-          updateDataMaestroBanner('⚠️ Falta configurar la variable de entorno <code>GAS_CLOUD_URL</code> en Vercel.', false);
-          return;
-        }
         if (data && data.ok) {
           if (data.fase_activa) {
             applyGlobalPhaseToLocation(data.fase_activa, false);
@@ -5681,7 +5673,7 @@
       if (!cloudUrl) {
         box.style.display = 'flex';
         box.className = 'alert alert-danger';
-        txt.innerHTML = '<strong>⚠️ Sin conexión a la nube:</strong> despliega la app en Vercel (con <code>GAS_CLOUD_URL</code>) o configura el endpoint en <strong>Config Nube</strong>.';
+        txt.innerHTML = '<strong>⚠️ Sin conexión a la nube:</strong> configura la URL /exec en <strong>Config Nube</strong>.';
         if (cfgBtn) cfgBtn.style.display = sessionState.isCoordinator ? 'inline-flex' : 'none';
         return;
       }
@@ -5724,11 +5716,6 @@
           const url = `${cloudUrl}?action=get_data&compact=1&offset=${offset}&limit=${CHUNK_LIMIT}&t=${Date.now()}`;
           const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
           const data = await resp.json();
-          if (data && data.config_missing) {
-            setCloudPill('error', 'Falta GAS_CLOUD_URL');
-            updateDataMaestroBanner('⚠️ Falta configurar la variable de entorno <code>GAS_CLOUD_URL</code> en Vercel.', false);
-            return;
-          }
           if (!data || !data.ok) throw new Error(data?.error || 'Respuesta inválida de get_data');
 
           totalRemote = Number(data.data_count) || 0;
@@ -5831,7 +5818,7 @@
       const sel = document.getElementById('cfgCloudEnabledSelect');
       if (inp) inp.value = DEFAULT_CLOUD_URL || '';
       if (sel) sel.value = DEFAULT_CLOUD_URL ? 'YES' : 'NO';
-      toast(DEFAULT_CLOUD_URL ? `Conexión automática restaurada (${DEFAULT_CLOUD_URL}).` : 'Ingresa el endpoint de conexión y pulsa Guardar.', 'info');
+      toast('URL /exec de Garibaldi restaurada.', 'info');
     }
 
     function saveCloudConfig() {
@@ -6769,15 +6756,13 @@
           body: JSON.stringify({ action: 'verify_master_key', key })
         });
         const res = await resp.json();
-        if (res && res.config_missing) {
-          serverErr = 'Falta configurar la variable de entorno GAS_CLOUD_URL en Vercel.';
-        } else if (res && res.ok) {
+        if (res && res.ok) {
           valid = Boolean(res.valid);
         } else if (res && res.error) {
           serverErr = res.error;
         }
       } catch (e) {
-        serverErr = 'No se pudo conectar con el servidor. Verifica tu conexión y la configuración de GAS_CLOUD_URL en Vercel.';
+        serverErr = 'No se pudo conectar con el servidor de Google Sheets. Verifica tu conexión a internet.';
       }
 
       if (btn) { btn.disabled = false; btn.textContent = '🔓 Desbloquear Panel'; }
