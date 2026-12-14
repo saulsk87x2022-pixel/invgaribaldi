@@ -1530,7 +1530,7 @@
           <div id="dataMaestroStatusText">⏳ Verificando catálogo DATA_MAESTRO...</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" class="btn btn-primary btn-sm" onclick="pullDataMaestroFromCloud(true)">🔄 Cargar Catálogo</button>
-            <button type="button" id="btnBannerConfigCloud" class="btn btn-sm" style="display:none;" onclick="openCloudConfigModal()">☁️ Configurar URL</button>
+            <button type="button" id="btnBannerConfigCloud" class="btn btn-sm coord-only" style="display:none;" onclick="openCloudConfigModal()">☁️ Configurar Nube</button>
           </div>
         </div>
 
@@ -2026,8 +2026,8 @@
       </div>
       <div style="display:grid; gap:10px;">
         <div>
-          <label style="font-size:11.5px; font-weight:700;">URL Web App de Google Apps Script (/exec):</label>
-          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="https://script.google.com/macros/s/.../exec (URL Web App de Garibaldi)" />
+          <label style="font-size:11.5px; font-weight:700;">Endpoint de Conexión Nube (automático en Vercel: <code>/api/cloud</code>):</label>
+          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="/api/cloud (Proxy Vercel seguro) o URL /exec opcional" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
@@ -2050,10 +2050,9 @@
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button type="button" class="btn btn-primary coord-only" onclick="closeModal('cloudConfigModal'); pushFullDataToCloud('REPLACE')">📦 Subir DATA_MAESTRO</button>
           <button type="button" class="btn" onclick="closeModal('cloudConfigModal'); pullDataMaestroFromCloud(true)">⬇️ Descargar DATA</button>
-          <button type="button" class="btn btn-success coord-only" onclick="copyAutoConfigLink()" title="Copia un enlace con la URL de nube ya integrada para enviarlo por WhatsApp a los teléfonos">🔗 Copiar Enlace Equipos</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn btn-sm" onclick="resetDefaultCloudUrl()" title="Restaurar URL /exec preconfigurada en el código">🔄 URL por Defecto</button>
+          <button type="button" class="btn btn-sm" onclick="resetDefaultCloudUrl()" title="Restaurar conexión automática (/api/cloud)">🔄 Conexión por Defecto</button>
           <button type="button" class="btn" onclick="closeModal('cloudConfigModal')">Cancelar</button>
           <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Guardar y Conectar</button>
         </div>
@@ -4979,32 +4978,31 @@
     /* =========================================================================
        COLA ANTI-DUPLICADOS EN LOCALSTORAGE (ID_Evento + ackIds)
        ========================================================================= */
-    // Pega aquí la URL /exec de Google Apps Script exclusiva de GARIBALDI (o configúrala desde el botón "☁️ Config Nube")
-    const DEFAULT_CLOUD_URL = "";
+    // Conexión automática sin enviar URLs:
+    // - En Vercel (https://invgaribaldi.vercel.app) usa el proxy seguro '/api/cloud' (lee GAS_CLOUD_URL en Vercel).
+    // - Si despliegas solo index.html sin api/cloud.js, pega tu URL '/exec' en DIRECT_EXEC_URL una sola vez.
+    const DIRECT_EXEC_URL = "";
+    const DEFAULT_CLOUD_URL = DIRECT_EXEC_URL || ((window.location.protocol === 'http:' || window.location.protocol === 'https:') ? '/api/cloud' : '');
     const CLOUD_POLL_MS = 5000;
     const CLOUD_FLUSH_MS = 1200;
 
-    // Garantiza aislamiento total para Sede Garibaldi (invgaribaldi.vercel.app) y auto-configuración por ?cloud_url=
+    function isValidCloudEndpoint(url) {
+      const u = String(url || '').trim();
+      return Boolean(u && (u.startsWith('/') || u.includes('/exec')));
+    }
+
+    // Garantiza conexión automática para todos los dispositivos sin enviar enlaces ni exponer la URL /exec
     (function ensureDefaultCloudConnection() {
       try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramCloud = (urlParams.get('cloud_url') || '').trim();
-        if (paramCloud && paramCloud.includes('/exec')) {
-          localStorage.setItem('stellar_garibaldi_cloud_url', paramCloud);
-          localStorage.setItem('stellar_garibaldi_cloud_enabled', 'YES');
-          urlParams.delete('cloud_url');
-          const cleanQs = urlParams.toString();
-          history.replaceState({}, '', window.location.pathname + (cleanQs ? '?' + cleanQs : ''));
-        }
         const appliedRef = localStorage.getItem('stellar_garibaldi_cloud_default_url_ref') || '';
         const savedUrl = (localStorage.getItem('stellar_garibaldi_cloud_url') || '').trim();
-        if (DEFAULT_CLOUD_URL && DEFAULT_CLOUD_URL.includes('/exec')) {
-          if (appliedRef !== DEFAULT_CLOUD_URL || !savedUrl || !savedUrl.includes('/exec')) {
+        if (isValidCloudEndpoint(DEFAULT_CLOUD_URL)) {
+          if (appliedRef !== DEFAULT_CLOUD_URL || !isValidCloudEndpoint(savedUrl)) {
             localStorage.setItem('stellar_garibaldi_cloud_url', DEFAULT_CLOUD_URL);
             localStorage.setItem('stellar_garibaldi_cloud_default_url_ref', DEFAULT_CLOUD_URL);
             localStorage.setItem('stellar_garibaldi_cloud_enabled', 'YES');
           }
-        } else if (!savedUrl) {
+        } else if (!isValidCloudEndpoint(savedUrl)) {
           localStorage.setItem('stellar_garibaldi_cloud_enabled', 'NO');
         }
       } catch (e) {}
@@ -5407,6 +5405,11 @@
           cache: 'no-store'
         });
         const data = await resp.json();
+        if (data && data.config_missing) {
+          setCloudPill('error', 'Falta GAS_CLOUD_URL');
+          updateDataMaestroBanner('⚠️ Falta configurar la variable de entorno <code>GAS_CLOUD_URL</code> en Vercel.', false);
+          return;
+        }
         if (data && data.ok) {
           if (data.fase_activa) {
             applyGlobalPhaseToLocation(data.fase_activa, false);
@@ -5678,8 +5681,8 @@
       if (!cloudUrl) {
         box.style.display = 'flex';
         box.className = 'alert alert-danger';
-        txt.innerHTML = '<strong>⚠️ Sin URL de Nube configurada:</strong> este equipo no puede descargar <code>DATA_MAESTRO</code>. Pide el enlace al coordinador o configura la URL /exec.';
-        if (cfgBtn) cfgBtn.style.display = 'inline-flex';
+        txt.innerHTML = '<strong>⚠️ Sin conexión a la nube:</strong> despliega la app en Vercel (con <code>GAS_CLOUD_URL</code>) o configura el endpoint en <strong>Config Nube</strong>.';
+        if (cfgBtn) cfgBtn.style.display = sessionState.isCoordinator ? 'inline-flex' : 'none';
         return;
       }
       if (cfgBtn) cfgBtn.style.display = 'none';
@@ -5694,25 +5697,6 @@
         txt.innerHTML = customMsg || '<strong>⚠️ Catálogo DATA_MAESTRO sin cargar (0 SKUs):</strong> toca <strong>Cargar Catálogo</strong> para sincronizar.';
       } else {
         box.style.display = 'none';
-      }
-    }
-
-    function copyAutoConfigLink() {
-      const urlVal = (document.getElementById('cfgCloudUrlInput')?.value || cloudUrl || '').trim();
-      if (!urlVal || !urlVal.includes('/exec')) {
-        toast('Primero ingresa una URL /exec válida de Google Apps Script.', 'warn');
-        return;
-      }
-      const base = window.location.origin + window.location.pathname;
-      const shareUrl = `${base}?cloud_url=${encodeURIComponent(urlVal)}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          toast('🔗 Enlace auto-configurado copiado. Envíalo a los teléfonos para que carguen DATA_MAESTRO al instante.', 'success');
-        }).catch(() => {
-          prompt('Copia este enlace y envíalo a los dispositivos:', shareUrl);
-        });
-      } else {
-        prompt('Copia este enlace y envíalo a los dispositivos:', shareUrl);
       }
     }
 
@@ -5740,6 +5724,11 @@
           const url = `${cloudUrl}?action=get_data&compact=1&offset=${offset}&limit=${CHUNK_LIMIT}&t=${Date.now()}`;
           const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
           const data = await resp.json();
+          if (data && data.config_missing) {
+            setCloudPill('error', 'Falta GAS_CLOUD_URL');
+            updateDataMaestroBanner('⚠️ Falta configurar la variable de entorno <code>GAS_CLOUD_URL</code> en Vercel.', false);
+            return;
+          }
           if (!data || !data.ok) throw new Error(data?.error || 'Respuesta inválida de get_data');
 
           totalRemote = Number(data.data_count) || 0;
@@ -5816,8 +5805,8 @@
 
     function manualCloudSyncNow() {
       if (!cloudUrl) {
-        openCloudConfigModal();
-        toast('Pega primero la URL /exec de Google Apps Script de Garibaldi.', 'warn');
+        if (sessionState.isCoordinator) openCloudConfigModal();
+        toast('Conexión a la nube no configurada en este entorno.', 'warn');
         return;
       }
       flushCloudQueue();
@@ -5842,7 +5831,7 @@
       const sel = document.getElementById('cfgCloudEnabledSelect');
       if (inp) inp.value = DEFAULT_CLOUD_URL || '';
       if (sel) sel.value = DEFAULT_CLOUD_URL ? 'YES' : 'NO';
-      toast(DEFAULT_CLOUD_URL ? 'URL /exec de Garibaldi restaurada.' : 'Pega la URL /exec de Garibaldi y pulsa Guardar.', 'info');
+      toast(DEFAULT_CLOUD_URL ? `Conexión automática restaurada (${DEFAULT_CLOUD_URL}).` : 'Ingresa el endpoint de conexión y pulsa Guardar.', 'info');
     }
 
     function saveCloudConfig() {
@@ -6759,7 +6748,7 @@
 
       if (!cloudUrl) {
         if (err) {
-          err.innerHTML = '⚠️ Configura primero la URL /exec de Google Sheets para verificar la clave en el servidor. <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="closeModal(\'coordAuthModal\'); openCloudConfigModal();">☁️ Configurar URL</button>';
+          err.innerHTML = '⚠️ Sin endpoint de nube disponible en modo archivo local. Abre la app desde Vercel o configura el endpoint. <button type="button" class="btn btn-sm" style="margin-top:6px;" onclick="closeModal(\'coordAuthModal\'); openCloudConfigModal();">☁️ Configurar Nube</button>';
           err.style.display = 'block';
         }
         return;
@@ -6780,9 +6769,15 @@
           body: JSON.stringify({ action: 'verify_master_key', key })
         });
         const res = await resp.json();
-        if (res && res.ok) valid = Boolean(res.valid);
+        if (res && res.config_missing) {
+          serverErr = 'Falta configurar la variable de entorno GAS_CLOUD_URL en Vercel.';
+        } else if (res && res.ok) {
+          valid = Boolean(res.valid);
+        } else if (res && res.error) {
+          serverErr = res.error;
+        }
       } catch (e) {
-        serverErr = 'No se pudo conectar con el servidor de Google Sheets. Verifica la URL /exec y tu conexión.';
+        serverErr = 'No se pudo conectar con el servidor. Verifica tu conexión y la configuración de GAS_CLOUD_URL en Vercel.';
       }
 
       if (btn) { btn.disabled = false; btn.textContent = '🔓 Desbloquear Panel'; }
