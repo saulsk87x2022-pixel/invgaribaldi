@@ -1863,6 +1863,7 @@
        ========================================================================= */
     const STORAGE_KEY = 'stellar_inv_garibaldi_4g_state_v1';
     const QUEUE_STORAGE_KEY = 'stellar_inv_garibaldi_4g_queue_v1';
+    const C3_QUEUE_STORAGE_KEY = 'stellar_inv_garibaldi_4g_c3_queue_v1';
     const IDB_NAME = 'StellarInventarioGaribaldi4GDB';
     const IDB_STORE = 'appState';
 
@@ -3383,6 +3384,22 @@
           }
         }
 
+        if (diffGroups.length > 0 && !hasAnyDiff) {
+          for (let g = 1; g <= 4; g++) {
+            for (const loc of ['almacen', 'bodega', 'piso', 'merma']) {
+              if (entry.gMatrix[g].diffLocs[loc]) {
+                diffLocs[loc] = true;
+                hasAnyDiff = true;
+                const v3 = (c3Obj[loc] !== null && c3Obj[loc] !== undefined && c3Obj[loc] !== '') ? Number(c3Obj[loc]) : null;
+                if (v3 === null || isNaN(v3)) {
+                  defLocs[loc] = 'REVISAR';
+                  hasAnyRevisar = true;
+                }
+              }
+            }
+          }
+        }
+
         if (hasAnyDiff || diffGroups.length > 0) diffCount++;
         if (entry.isProvisional) provCount++;
 
@@ -3755,6 +3772,61 @@
     }
 
     const pendingConteo3Saves = new Map();
+    let persistentC3Queue = new Map(); // stellar -> payload de Consolidado Total pendiente por confirmar
+
+    function loadC3QueueFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(C3_QUEUE_STORAGE_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object') {
+            persistentC3Queue = new Map(Object.entries(obj));
+          }
+        }
+      } catch (e) {
+        persistentC3Queue = new Map();
+      }
+    }
+
+    function saveC3QueueToLocalStorage() {
+      try {
+        const plain = Object.fromEntries(persistentC3Queue.entries());
+        localStorage.setItem(C3_QUEUE_STORAGE_KEY, JSON.stringify(plain));
+      } catch (e) {}
+    }
+
+    async function flushPendingConteo3Queue(notifyOnSuccess = false) {
+      if (!cloudEnabled || !cloudUrl || persistentC3Queue.size === 0) return;
+      const entries = Array.from(persistentC3Queue.entries());
+      for (const [st, payload] of entries) {
+        try {
+          const resp = await fetch(cloudUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const res = await resp.json();
+          if (res && res.ok) {
+            const currentQueued = persistentC3Queue.get(st);
+            if (currentQueued && currentQueued.id_evento === payload.id_evento) {
+              persistentC3Queue.delete(st);
+              saveC3QueueToLocalStorage();
+            }
+            setTimeout(() => {
+              const ts = pendingConteo3Saves.get(st) || 0;
+              if (Date.now() - ts >= 4000) pendingConteo3Saves.delete(st);
+            }, 4500);
+            if (notifyOnSuccess) {
+              toast(payload.delete ? `Consolidado Total (C3) limpiado para Stellar ${st}.` : `Consolidado Total (C3) guardado para Stellar ${st}.`, 'success');
+            }
+          }
+        } catch (e) {
+          if (notifyOnSuccess) {
+            toast('Sin conexión: Consolidado Total (C3) guardado en cola local y se subirá al reconectar.', 'warn');
+          }
+        }
+      }
+    }
 
     async function saveConteo3Field(stellar, barcode, product, locKey, rawVal) {
       const st = normCode(stellar);
@@ -3771,40 +3843,28 @@
         delete state.conteo3[st];
       }
 
+      const payload = {
+        action: 'save_conteo3',
+        id_evento: generateUniqueEventId(),
+        codigo_stellar: st,
+        codigo_barra: barcode || '-',
+        producto: product || '',
+        almacen: allEmpty ? null : c3Obj.almacen,
+        bodega: allEmpty ? null : c3Obj.bodega,
+        piso_venta: allEmpty ? null : c3Obj.piso,
+        merma: allEmpty ? null : c3Obj.merma,
+        delete: allEmpty,
+        equipo: `${deviceTag} (${state.userName})`
+      };
+
       pendingConteo3Saves.set(st, Date.now());
+      persistentC3Queue.set(st, payload);
+      saveC3QueueToLocalStorage();
       saveStateNow();
       renderConsolidadoTotalC3();
 
       if (cloudEnabled && cloudUrl) {
-        try {
-          const resp = await fetch(cloudUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'save_conteo3',
-              id_evento: generateUniqueEventId(),
-              codigo_stellar: st,
-              codigo_barra: barcode || '-',
-              producto: product || '',
-              almacen: allEmpty ? null : c3Obj.almacen,
-              bodega: allEmpty ? null : c3Obj.bodega,
-              piso_venta: allEmpty ? null : c3Obj.piso,
-              merma: allEmpty ? null : c3Obj.merma,
-              delete: allEmpty,
-              equipo: `${deviceTag} (${state.userName})`
-            })
-          });
-          const res = await resp.json();
-          if (res && res.ok) {
-            setTimeout(() => {
-              const ts = pendingConteo3Saves.get(st) || 0;
-              if (Date.now() - ts >= 4000) pendingConteo3Saves.delete(st);
-            }, 4500);
-            toast(allEmpty ? `Consolidado Total (C3) limpiado para Stellar ${st}.` : `Consolidado Total (C3) guardado para Stellar ${st}.`, 'success');
-          }
-        } catch (e) {
-          toast('Sin conexión: Consolidado Total (C3) guardado localmente.', 'warn');
-        }
+        await flushPendingConteo3Queue(true);
       }
     }
 
@@ -3812,26 +3872,23 @@
       const st = normCode(stellar);
       if (!st) return;
       delete state.conteo3[st];
+      const payload = {
+        action: 'delete_conteo3',
+        id_evento: generateUniqueEventId(),
+        codigo_stellar: st,
+        codigo_barra: barcode || '-',
+        producto: product || '',
+        delete: true,
+        equipo: `${deviceTag} (${state.userName})`
+      };
       pendingConteo3Saves.set(st, Date.now());
+      persistentC3Queue.set(st, payload);
+      saveC3QueueToLocalStorage();
       saveStateNow();
       renderConsolidadoTotalC3();
 
       if (cloudEnabled && cloudUrl) {
-        try {
-          await fetch(cloudUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'delete_conteo3',
-              codigo_stellar: st,
-              codigo_barra: barcode || '-',
-              producto: product || '',
-              equipo: `${deviceTag} (${state.userName})`
-            })
-          });
-          setTimeout(() => pendingConteo3Saves.delete(st), 4500);
-          toast(`Consolidado Total (C3) eliminado para Stellar ${st}.`, 'info');
-        } catch (e) {}
+        await flushPendingConteo3Queue(true);
       }
     }
 
@@ -4242,6 +4299,7 @@
       } catch (e) {
         persistentEventQueue = [];
       }
+      loadC3QueueFromLocalStorage();
       updateLocalQueueBadge();
     }
 
@@ -4487,6 +4545,7 @@
               const st = normCode(c3.codigo_stellar);
               if (!st) continue;
               remoteC3Keys.add(st);
+              if (persistentC3Queue.has(st)) continue;
               const lockTs = pendingConteo3Saves.get(st) || 0;
               if (lockTs && (nowMs - lockTs) < 10000) continue;
 
@@ -4503,7 +4562,7 @@
             }
 
             for (const localSt of Object.keys(state.conteo3)) {
-              if (!remoteC3Keys.has(localSt)) {
+              if (!remoteC3Keys.has(localSt) && !persistentC3Queue.has(localSt)) {
                 const lockTs = pendingConteo3Saves.get(localSt) || 0;
                 if (!lockTs || (nowMs - lockTs) >= 10000) {
                   delete state.conteo3[localSt];
@@ -4616,25 +4675,25 @@
           }
         }
 
-        // Conservar filas recién escaneadas en modo "Sin +1 Auto" (_awaitingQty), filas activas, o pendientes en cola local
-        if (hasInitialCloudSync) {
-          state.sheets[sName] = localList.filter(r => {
-            if (r._awaitingQty === true) return true;
-            if (r.id === activeHighlightedRowId) return true;
-            if (r.id === editingRowId) return true;
-            if (r._localTouchedAt && (Date.now() - r._localTouchedAt) < 120000) return true;
+        // Aplicar borrados sincronizados (tombstones) y conservar filas activas o pendientes en cola local
+        state.sheets[sName] = localList.filter(r => {
+          if (isBlockedByTombstone(sName, r.stellar, r.barcode)) return false;
+          if (!hasInitialCloudSync) return true;
+          if (r._awaitingQty === true) return true;
+          if (r.id === activeHighlightedRowId) return true;
+          if (r.id === editingRowId) return true;
+          if (r._localTouchedAt && (Date.now() - r._localTouchedAt) < 120000) return true;
 
-            const st = normCode(r.stellar);
-            const bc = normCloudBarcode(r.barcode);
-            if (!st && !bc) return true;
-            const skuKey = st ? `ST:${st}` : `BC:${bc}`;
-            if (remoteKeys.has(skuKey)) return true;
-            return persistentEventQueue.some(ev =>
-              ev.hoja_conteo === sName &&
-              ((st && normCode(ev.codigo_stellar) === st) || (bc && normCloudBarcode(ev.codigo_barra) === bc))
-            );
-          });
-        }
+          const st = normCode(r.stellar);
+          const bc = normCloudBarcode(r.barcode);
+          if (!st && !bc) return true;
+          const skuKey = st ? `ST:${st}` : `BC:${bc}`;
+          if (remoteKeys.has(skuKey)) return true;
+          return persistentEventQueue.some(ev =>
+            ev.hoja_conteo === sName &&
+            ((st && normCode(ev.codigo_stellar) === st) || (bc && normCloudBarcode(ev.codigo_barra) === bc))
+          );
+        });
       }
 
       for (const sName of ALL_GROUP_SHEETS) {
@@ -4756,6 +4815,7 @@
         return;
       }
       flushCloudQueue();
+      flushPendingConteo3Queue(false);
       pullFromGoogleSheets(true);
       toast('Sincronizando Garibaldi con Google Sheets...', 'info');
     }
@@ -5223,7 +5283,7 @@
 
         let idxSt = 0, idxBc = 1, idxPr = 2, idxDp = 3, idxGr = 4, idxSb = 5;
         if (hasHeader) {
-          const fSt = r0.findIndex(h => h.includes('stellar'));
+          const fSt = r0.findIndex(h => h.includes('stellar') || (h.includes('cod') && !h.includes('barra')));
           const fBc = r0.findIndex(h => h.includes('barra'));
           const fPr = r0.findIndex(h => h.includes('prod') || h.includes('desc'));
           const fDp = r0.findIndex(h => h.includes('dep'));
@@ -5428,14 +5488,16 @@
       const { rows } = build4GroupConsolidatedModel();
 
       const consAoa = [
-        ['Codigo_Barra', 'Codigo_Stellar', 'Producto', 'Dep', 'Grupo', 'G1_C1', 'G1_C2', 'G2_C1', 'G2_C2', 'G3_C1', 'G3_C2', 'G4_C1', 'G4_C2', 'Total_C1', 'Total_C2', 'Diferencia', 'Total_Definitivo', 'Estado'],
+        ['Codigo_Barra', 'Codigo_Stellar', 'Producto', 'Dep', 'Grupo', 'G1_C1', 'G1_C2', 'G2_C1', 'G2_C2', 'G3_C1', 'G3_C2', 'G4_C1', 'G4_C2', 'Total_C1', 'Total_C2', 'Diferencia', 'Almacen_Def', 'Bodega_Def', 'Piso_Venta_Def', 'Merma_Def', 'Total_Definitivo', 'Estado'],
         ...rows.map(r => [
           r.barcode, r.stellar, r.product, r.dept, r.group,
           r.gMatrix[1].c1, r.gMatrix[1].c2,
           r.gMatrix[2].c1, r.gMatrix[2].c2,
           r.gMatrix[3].c1, r.gMatrix[3].c2,
           r.gMatrix[4].c1, r.gMatrix[4].c2,
-          r.totalC1, r.totalC2, r.diff, r.totalDef,
+          r.totalC1, r.totalC2, r.diff,
+          r.defLocs.almacen, r.defLocs.bodega, r.defLocs.piso, r.defLocs.merma,
+          r.totalDef,
           r.isProvisional ? 'PROVISIONAL' : (r.hasAnyRevisar ? 'REVISAR' : 'OK')
         ])
       ];
