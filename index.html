@@ -1758,42 +1758,40 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">⚡ Exportación Exacta para Stellar (.TXT) — Por Grupo y Conteo</div>
-            <div class="card-subtitle">Formato exacto: <code>CODIGO;CANTIDAD</code> • 6 dígitos con ceros a la izquierda • Orden ascendente • Sin encabezado • Catálogo base en <code>;0</code> para no contados • Salto de línea Windows (<code>\r\n</code>).</div>
+            <div class="card-title">⚡ Exportación Exacta para Stellar (.TXT) — Consolidado Total</div>
+            <div class="card-subtitle">Toma únicamente los SKUs del <strong>Consolidado Total</strong> (sin rellenar con <code>DATA_MAESTRO</code>) • Formato exacto: <code>CODIGO;CANTIDAD</code> • 6 dígitos con ceros a la izquierda • Orden ascendente • Sin encabezado • Salto de línea Windows (<code>\r\n</code>).</div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn" onclick="copyCargaTxt()">📋 Copiar TXT</button>
-            <button class="btn btn-primary" onclick="downloadCargaTxtFromServer()" title="Solicita el .TXT generado directamente desde Google Sheets">☁️ Descargar desde Servidor</button>
+            <button class="btn btn-primary" onclick="downloadCargaTxtFromServer()" title="Solicita el .TXT de Consolidado Total generado directamente desde Google Sheets">☁️ Descargar desde Servidor</button>
             <button id="btnDownloadCargaTxt" class="btn btn-success btn-lg" onclick="downloadCargaTxt()">⬇️ Descargar Archivo .TXT</button>
           </div>
         </div>
 
         <div class="toolbar-group" style="margin-bottom:14px;">
           <div>
-            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Grupo</label>
+            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Origen / Grupo</label>
             <select id="txtGroupScope" class="select" onchange="txtFileNameEdited=false; renderCargaStellar()">
-              <option value="1" selected>1️⃣ Grupo 1 (G1)</option>
-              <option value="2">2️⃣ Grupo 2 (G2)</option>
-              <option value="3">3️⃣ Grupo 3 (G3)</option>
-              <option value="4">4️⃣ Grupo 4 (G4)</option>
-              <option value="ALL">🌐 Consolidado General (4 Grupos)</option>
+              <option value="ALL" selected>🌐 Consolidado Total (4 Grupos)</option>
+              <option value="1">1️⃣ Solo Grupo 1 (G1)</option>
+              <option value="2">2️⃣ Solo Grupo 2 (G2)</option>
+              <option value="3">3️⃣ Solo Grupo 3 (G3)</option>
+              <option value="4">4️⃣ Solo Grupo 4 (G4)</option>
             </select>
           </div>
           <div>
             <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Conteo</label>
             <select id="txtConteoScope" class="select" onchange="txtFileNameEdited=false; renderCargaStellar()">
-              <option value="1" selected>1️⃣ Conteo 1</option>
+              <option value="DEF" selected>⚖️ Consolidado Total Definitivo (C1/C2/C3)</option>
+              <option value="1">1️⃣ Conteo 1</option>
               <option value="2">2️⃣ Conteo 2</option>
-              <option value="DEF">⚖️ Definitivo (C1/C2/C3)</option>
             </select>
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Cruce Catálogo Base</label>
+            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">SKUs a Exportar</label>
             <select id="txtFilterZero" class="select" onchange="renderCargaStellar()">
-              <option value="GROUP_BASE_ZERO" selected>Catálogo base del grupo (no contados = ;0)</option>
-              <option value="ALL_DATA">Todo DATA_MAESTRO completo (no contados = ;0)</option>
-              <option value="ALL">Solo contados en el grupo</option>
-              <option value="GT0">Solo Conteo Total &gt; 0</option>
+              <option value="CONSOLIDADO" selected>Solo Consolidado Total (SKUs contados)</option>
+              <option value="GT0">Solo Consolidado Total &gt; 0 (excluir ceros)</option>
             </select>
           </div>
           <div>
@@ -2437,9 +2435,11 @@
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yy = String(now.getFullYear()).slice(-2);
-      const scope = document.getElementById('txtGroupScope')?.value || '1';
-      const cScope = document.getElementById('txtConteoScope')?.value || '1';
-      const scopeTag = scope === 'ALL' ? '4GRUPOS' : `G${scope}_C${cScope}`;
+      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const cScope = document.getElementById('txtConteoScope')?.value || 'DEF';
+      const scopeTag = scope === 'ALL'
+        ? (cScope === 'DEF' ? 'CONSOLIDADO_TOTAL' : `4GRUPOS_C${cScope}`)
+        : `G${scope}_C${cScope}`;
       const grp = (document.getElementById('cfgSweepName')?.value || state.sweepName || 'GARIBALDI').trim().toUpperCase();
       return `INV ${grp} ${scopeTag} ${dd}.${mm}.${yy}.txt`;
     }
@@ -4642,45 +4642,22 @@
       return rows.filter(r => r.gMatrix[gNum]?.hasAnyDiff && r.hasAnyRevisar);
     }
 
-    function getBaseCatalogForGroup(groupScope) {
-      if (!Array.isArray(state.data) || state.data.length === 0) return [];
-      if (groupScope === 'ALL') return state.data;
-      const gNum = Number(groupScope) || 1;
-      const patterns = [`G${gNum}`, `GRUPO ${gNum}`, `GRUPO${gNum}`, String(gNum)];
-      const matched = state.data.filter(d => {
-        const grp = String(d.group || '').trim().toUpperCase();
-        const dep = String(d.dept || '').trim().toUpperCase();
-        return patterns.includes(grp) || patterns.includes(dep);
-      });
-      return matched.length > 0 ? matched : state.data;
-    }
-
     function getCargaStellarLines() {
       const { rows } = build4GroupConsolidatedModel();
-      const scope = document.getElementById('txtGroupScope')?.value || '1';
-      const conteoScope = document.getElementById('txtConteoScope')?.value || '1';
-      const filterZero = document.getElementById('txtFilterZero')?.value || 'GROUP_BASE_ZERO';
+      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const conteoScope = document.getElementById('txtConteoScope')?.value || 'DEF';
+      const filterZero = document.getElementById('txtFilterZero')?.value || 'CONSOLIDADO';
       const decFormat = document.getElementById('txtDecimalFormat')?.value || 'AUTO';
 
+      const isDefinitiveScope = (conteoScope === 'DEF');
       const isSingleGroupRound = (scope !== 'ALL') && (conteoScope === '1' || conteoScope === '2');
-      const pendingDiffRows = isSingleGroupRound ? [] : getPendingDiffRowsForScope(rows, scope);
+      const pendingDiffRows = isDefinitiveScope ? getPendingDiffRowsForScope(rows, scope) : [];
       const faltaCount = pendingDiffRows.length;
       const provisionalRows = getPendingProvisionalsForScope(scope);
 
+      // Toma ÚNICAMENTE los SKUs del Consolidado Total (o ronda elegida), nunca rellena con DATA_MAESTRO
       const qtyByCode = new Map();
       const prodByCode = new Map();
-
-      if (filterZero === 'GROUP_BASE_ZERO' || filterZero === 'ALL_DATA') {
-        const catalogBase = filterZero === 'ALL_DATA' ? state.data : getBaseCatalogForGroup(scope);
-        for (const d of catalogBase) {
-          const code6 = padStellar6(d.stellar);
-          if (!code6) continue;
-          if (!qtyByCode.has(code6)) {
-            qtyByCode.set(code6, 0);
-            prodByCode.set(code6, `${d.product || ''} [No contado = 0]`);
-          }
-        }
-      }
 
       if (isSingleGroupRound) {
         const gNum = Number(scope) || 1;
@@ -4709,10 +4686,19 @@
             }
           } else {
             const gNum = Number(scope);
-            const gC1 = r.gMatrix[gNum].c1;
-            const gC2 = r.gMatrix[gNum].c2;
-            if (gC1 === 0 && gC2 === 0) continue;
-            qtyToUse = gC2 > 0 ? gC2 : gC1;
+            const gm = r.gMatrix[gNum];
+            if (!gm.hasActivity && gm.c1 === 0 && gm.c2 === 0) continue;
+            if (gm.hasAnyDiff && r.hasAnyRevisar) continue;
+            let otherActive = false;
+            for (let og = 1; og <= 4; og++) {
+              if (og !== gNum && (r.gMatrix[og].hasActivity || r.gMatrix[og].c1 > 0 || r.gMatrix[og].c2 > 0)) {
+                otherActive = true;
+                break;
+              }
+            }
+            qtyToUse = (!otherActive && typeof r.totalDef === 'number')
+              ? r.totalDef
+              : (gm.c2 > 0 ? gm.c2 : gm.c1);
           }
 
           qtyByCode.set(code6, round4((qtyByCode.get(code6) || 0) + numVal(qtyToUse)));
@@ -4792,7 +4778,10 @@
 
       const tbody = document.getElementById('tbody-carga');
       if (validRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-muted);">No hay registros con Codigo_Stellar listos para exportar.</td></tr>`;
+        const emptyMsg = faltaCount > 0
+          ? `Hay ${faltaCount} SKU(s) en Consolidado Total con diferencia pendientes por auditar (C3). Resuélvelos para generar el definitivo.`
+          : 'No hay registros en Consolidado Total con Codigo_Stellar listos para exportar.';
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-muted);">${emptyMsg}</td></tr>`;
       } else {
         const slice = validRows.slice(0, 300);
         tbody.innerHTML = slice.map((item, idx) => `
@@ -4811,6 +4800,8 @@
         lines.push(`${item.stellar}${delim}${item.qtyStr}`);
       }
       document.getElementById('txtPreviewArea').value = lines.join('\r\n');
+      const cntCargaEl = document.getElementById('cnt-carga');
+      if (cntCargaEl) cntCargaEl.textContent = validRows.length.toLocaleString('es-VE');
     }
 
     async function downloadCargaTxtFromServer() {
@@ -4818,25 +4809,37 @@
         toast('Configura primero la URL de Google Sheets para descargar directo del servidor.', 'warn');
         return;
       }
-      const gScope = document.getElementById('txtGroupScope')?.value || '1';
-      const cScope = document.getElementById('txtConteoScope')?.value || '1';
-      if (gScope === 'ALL' || cScope === 'DEF') {
-        toast('La exportación directa de servidor aplica por Grupo (G1–G4) y Conteo (1 o 2).', 'info');
-        return;
-      }
-      const filterZero = document.getElementById('txtFilterZero')?.value || 'GROUP_BASE_ZERO';
+      const gScope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const cScope = document.getElementById('txtConteoScope')?.value || 'DEF';
+      const filterMode = document.getElementById('txtFilterZero')?.value || 'CONSOLIDADO';
       const decFormat = document.getElementById('txtDecimalFormat')?.value || 'AUTO';
-      const srvScope = filterZero === 'ALL_DATA' ? 'ALL_DATA' : 'GROUP_AUTO';
+
+      if (cScope === 'DEF') {
+        const { rows } = build4GroupConsolidatedModel();
+        const pendingDiffRows = getPendingDiffRowsForScope(rows, gScope);
+        if (pendingDiffRows.length > 0) {
+          playScanBeep('provisional');
+          toast(`⛔ Descarga bloqueada: falta revisar ${pendingDiffRows.length} SKU(s) con diferencia en Consolidado Total.`, 'error');
+          openDiffWarningModal(pendingDiffRows);
+          return;
+        }
+      }
+
+      const label = gScope === 'ALL' ? (cScope === 'DEF' ? 'Consolidado Total' : `4 Grupos C${cScope}`) : `G${gScope}_C${cScope}`;
       try {
-        toast(`Generando .TXT exacto G${gScope}_Conteo_${cScope} en servidor...`, 'info');
-        const url = `${cloudUrl}?action=export_txt&grupo=${encodeURIComponent(gScope)}&conteo=${encodeURIComponent(cScope)}&scope=${encodeURIComponent(srvScope)}&dec=${encodeURIComponent(decFormat)}&t=${Date.now()}`;
+        toast(`Generando .TXT de ${label} en servidor...`, 'info');
+        const url = `${cloudUrl}?action=export_txt&grupo=${encodeURIComponent(gScope)}&conteo=${encodeURIComponent(cScope)}&filter=${encodeURIComponent(filterMode)}&dec=${encodeURIComponent(decFormat)}&t=${Date.now()}`;
         const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
         const data = await resp.json();
         if (data && data.ok && data.export_data) {
+          if (!data.export_data.content.trim()) {
+            toast('El Consolidado Total en el servidor no tiene SKUs listos para exportar.', 'warn');
+            return;
+          }
           let fileName = (document.getElementById('txtFileName').value || getDefaultTxtFilename()).trim();
           if (!fileName.toLowerCase().endsWith('.txt')) fileName += '.txt';
           downloadTextFile(data.export_data.content, fileName, 'text/plain;charset=utf-8');
-          toast(`☁️ ${fileName} descargado (${data.export_data.total_skus} SKUs | ${data.export_data.zero_skus} en ;0).`, 'success');
+          toast(`☁️ ${fileName} descargado (${data.export_data.total_skus} SKUs de Consolidado Total).`, 'success');
         } else {
           toast('El servidor no pudo generar el TXT: ' + (data?.error || 'error'), 'danger');
         }
@@ -4959,11 +4962,11 @@
     }
 
     function downloadCargaTxt() {
-      const scope = document.getElementById('txtGroupScope')?.value || '1';
-      const cScope = document.getElementById('txtConteoScope')?.value || '1';
-      const isSingleRound = (scope !== 'ALL') && (cScope === '1' || cScope === '2');
+      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const cScope = document.getElementById('txtConteoScope')?.value || 'DEF';
+      const isDefinitiveScope = (cScope === 'DEF');
       const { rows } = build4GroupConsolidatedModel();
-      const pendingDiffRows = isSingleRound ? [] : getPendingDiffRowsForScope(rows, scope);
+      const pendingDiffRows = isDefinitiveScope ? getPendingDiffRowsForScope(rows, scope) : [];
       if (pendingDiffRows.length > 0) {
         playScanBeep('provisional');
         toast(`⛔ Descarga bloqueada: falta revisar ${pendingDiffRows.length} SKU(s) con diferencia en Consolidado Total.`, 'error');
@@ -4981,11 +4984,11 @@
     }
 
     function copyCargaTxt() {
-      const scope = document.getElementById('txtGroupScope')?.value || '1';
-      const cScope = document.getElementById('txtConteoScope')?.value || '1';
-      const isSingleRound = (scope !== 'ALL') && (cScope === '1' || cScope === '2');
+      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const cScope = document.getElementById('txtConteoScope')?.value || 'DEF';
+      const isDefinitiveScope = (cScope === 'DEF');
       const { rows } = build4GroupConsolidatedModel();
-      const pendingDiffRows = isSingleRound ? [] : getPendingDiffRowsForScope(rows, scope);
+      const pendingDiffRows = isDefinitiveScope ? getPendingDiffRowsForScope(rows, scope) : [];
       if (pendingDiffRows.length > 0) {
         playScanBeep('provisional');
         toast(`⛔ Copia bloqueada: falta revisar ${pendingDiffRows.length} SKU(s) con diferencia en Consolidado Total.`, 'error');
