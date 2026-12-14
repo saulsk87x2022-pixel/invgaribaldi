@@ -572,49 +572,7 @@
       font-size: 10.5px;
       font-weight: 600;
     }
-
-    /* TARJETAS COMPACTAS DE COINCIDENCIAS OCR EN CÁMARA */
-    .ocr-match-card {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 4px;
-      color: var(--text);
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-    }
-    .ocr-match-card:hover, .ocr-match-card:active {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-    }
-    .ocr-match-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--text);
-      white-space: normal;
-      word-break: break-word;
-    }
-    .ocr-match-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-    }
-    #phoneCameraVideoWrap.ocr-compact-video {
-      aspect-ratio: 16 / 9 !important;
-      max-height: 165px;
-    }
-
-    /* KPI GRID */
+/* KPI GRID */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1068,9 +1026,303 @@
       color: #ffffff;
       font-weight: 700;
     }
+
+    /* =========================================================================
+       SESIÓN FIJADA POR CONTADOR + MODO COORDINADOR OCULTO TRAS CLAVE MAESTRA
+       ========================================================================= */
+    body.role-counter .coord-only {
+      display: none !important;
+    }
+    body.role-coordinator .counter-only {
+      display: none !important;
+    }
+
+    .session-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at top, #1e293b 0%, #020617 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .session-gate-overlay.open {
+      display: flex;
+    }
+    .session-gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+    .session-gate-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .session-gate-header .brand-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    .session-gate-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .session-gate-header p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .gate-field {
+      margin-bottom: 13px;
+    }
+    .gate-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .gate-field .input,
+    .gate-field .select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .gate-conteo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .gate-conteo-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 11px 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .gate-conteo-btn.selected-c1 {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+    .gate-conteo-btn.selected-c2 {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #fff;
+    }
+    .gate-footer-coord {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* BARRA SUPERIOR DE SESIÓN FIJADA (SOLO LECTURA) */
+    .locked-session-bar {
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+      padding: 7px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+      font-size: 12.5px;
+    }
+    .locked-session-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .session-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      user-select: none;
+    }
+    .session-chip.chip-c1 {
+      background: rgba(37, 99, 235, 0.45);
+      border-color: rgba(147, 197, 253, 0.55);
+    }
+    .session-chip.chip-c2 {
+      background: rgba(124, 58, 237, 0.48);
+      border-color: rgba(216, 180, 254, 0.55);
+    }
+    .session-chip.chip-coord {
+      background: rgba(217, 119, 6, 0.45);
+      border-color: rgba(252, 211, 77, 0.6);
+      color: #fef3c7;
+    }
+    .locked-session-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* DOBLE CAJÓN DE BÚSQUEDA INDEPENDIENTE */
+    .dual-search-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 1020px) {
+      .dual-search-grid { grid-template-columns: 1fr; }
+    }
+    body.ui-phone .dual-search-grid {
+      grid-template-columns: 1fr;
+    }
+    .deck-box.sweep-search-box {
+      border-color: var(--success);
+      background: linear-gradient(to right, var(--success-soft), var(--surface-2));
+      margin-bottom: 0;
+    }
+    .deck-box.scanner-focus-box {
+      margin-bottom: 0;
+    }
+    .deck-box.sweep-search-box .deck-label {
+      color: var(--success);
+    }
+    .sweep-input {
+      flex: 1;
+      min-width: 180px;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 11px;
+      border: 2px solid var(--success);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .sweep-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    /* BOTÓN DE DICTADO DE VOZ NATIVO EN ESPAÑOL */
+    .btn-voice {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-voice:hover {
+      background: #115e59;
+      border-color: #115e59;
+    }
+    .btn-voice.listening {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+      animation: voicePulse 1.05s infinite ease-in-out;
+    }
+    @keyframes voicePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .voice-status-line {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      min-height: 16px;
+      display: none;
+      font-weight: 600;
+    }
+    .voice-status-line.show {
+      display: block;
+    }
   </style>
 </head>
-<body>
+<body class="role-counter">
+
+  <!-- PANTALLA INICIAL OBLIGATORIA: SESIÓN FIJADA POR CONTADOR (CONTEO 1 Y 2) -->
+  <div id="sessionGateOverlay" class="session-gate-overlay">
+    <div class="session-gate-card">
+      <div class="session-gate-header">
+        <div class="brand-badge">GARIBALDI 4G • TOMA FÍSICA</div>
+        <h2>Ingreso de Contador</h2>
+        <p>Ingresa tu nombre, grupo asignado y número de conteo. Quedarán fijados durante todo el barrido.</p>
+      </div>
+
+      <div class="gate-field">
+        <label for="gateCounterName">👤 Nombre del Contador *</label>
+        <input id="gateCounterName" class="input" type="text" autocomplete="name" placeholder="Ej: Carlos Pérez" onkeydown="if(event.key==='Enter'){ startCounterSession(); }" />
+      </div>
+
+      <div class="gate-field">
+        <label for="gateCounterGroup">👥 Grupo de Trabajo *</label>
+        <select id="gateCounterGroup" class="select">
+          <option value="1">Grupo 1 (G1)</option>
+          <option value="2">Grupo 2 (G2)</option>
+          <option value="3">Grupo 3 (G3)</option>
+          <option value="4">Grupo 4 (G4)</option>
+        </select>
+      </div>
+
+      <div class="gate-field">
+        <label>🔁 Número de Conteo *</label>
+        <input type="hidden" id="gateCounterConteo" value="1" />
+        <div class="gate-conteo-grid">
+          <button type="button" id="gateBtnC1" class="gate-conteo-btn selected-c1" onclick="selectGateConteo(1)">1️⃣ Conteo 1</button>
+          <button type="button" id="gateBtnC2" class="gate-conteo-btn" onclick="selectGateConteo(2)">2️⃣ Conteo 2</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-lg" style="width:100%; justify-content:center; margin-top:4px;" onclick="startCounterSession()">
+        ✅ Iniciar Conteo Fijado
+      </button>
+
+      <div class="gate-footer-coord">
+        <span>¿Eres supervisor o auditor?</span>
+        <button type="button" class="btn btn-sm" onclick="openCoordinatorAuthModal()">🔐 Panel Coordinador</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR DE SESIÓN FIJADA (SOLO LECTURA, PERSISTENTE) -->
+  <div id="lockedSessionBar" class="locked-session-bar">
+    <div class="locked-session-info">
+      <span class="session-chip" id="sessionChipUser">👤 Sin sesión</span>
+      <span class="session-chip" id="sessionChipGroup">👥 Grupo 1</span>
+      <span class="session-chip chip-c1" id="sessionChipConteo">🔁 Conteo 1 (G1_Conteo_1)</span>
+      <span class="session-chip chip-coord coord-only" id="sessionChipCoord">🛡️ MODO COORDINADOR</span>
+    </div>
+    <div class="locked-session-actions">
+      <button type="button" class="btn btn-sm" id="btnSoundToggleTop" onclick="toggleAudioFeedback()" title="Sonido de escaneo">🔊</button>
+      <button type="button" class="btn btn-sm counter-only" onclick="openCoordinatorAuthModal()" title="Desbloquear Panel de Coordinador con clave maestra">🔐 Coordinador</button>
+      <button type="button" class="btn btn-warning btn-sm coord-only" onclick="lockCoordinatorPanel()" title="Volver a ocultar Panel de Coordinador">🔒 Bloquear Coord.</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="requestControlledLogout()" title="Cerrar sesión verificando cero pendientes por subir">🚪 Salir</button>
+    </div>
+  </div>
 
   <!-- BARRA SUPERIOR -->
   <header class="topbar">
@@ -1078,7 +1330,7 @@
       <div class="brand-badge">GARIBALDI 4G</div>
       <div>
         <h1>Toma Física Garibaldi — 4 Grupos &amp; Doble Conteo</h1>
-        <span>Sede Garibaldi (invgaribaldi.vercel.app) • G1–G4 Independientes • Cola Anti-Duplicados • TXT Stellar</span>
+        <span>Sede Garibaldi • Concurrencia 25 Equipos • UUID Anti-Duplicados • Dictado de Voz • TXT Stellar Exacto</span>
       </div>
     </div>
 
@@ -1090,60 +1342,59 @@
       </div>
 
       <!-- ESTADO NUBE -->
-      <div id="cloudSyncPill" class="cloud-pill ok" onclick="manualCloudSyncNow()" title="Sincronización automática cada 5s con Google Sheets. Haz clic para sincronizar ahora.">
+      <div id="cloudSyncPill" class="cloud-pill ok" onclick="manualCloudSyncNow()" title="Sincronización automática con Google Sheets. Haz clic para sincronizar ahora.">
         <span class="cloud-dot"></span>
         <span id="cloudSyncText">Nube Garibaldi: Configurar</span>
       </div>
-      <button type="button" class="btn btn-sm" onclick="openCloudConfigModal()" title="Configurar URL de Google Apps Script">☁️ Config Nube</button>
+      <button type="button" class="btn btn-sm coord-only" onclick="openCloudConfigModal()" title="Configurar URL de Google Apps Script">☁️ Config Nube</button>
 
-      <!-- COLA LOCAL ANTI-DUPLICADOS -->
-      <div id="localQueuePill" class="save-pill" title="Cola local anti-duplicados en localStorage. Solo se vacía al recibir ackIds del servidor.">
+      <!-- COLA LOCAL OFFLINE (UUID + localStorage + IndexedDB) -->
+      <div id="localQueuePill" class="save-pill" title="Cola offline persistente (localStorage + IndexedDB). Solo se vacía al recibir ackIds por UUID del servidor.">
         <span class="save-dot"></span>
-        <span id="localQueueText">Cola: 0 pend.</span>
-        <button type="button" id="btnClearLocalQueue" onclick="clearStuckLocalQueue()" style="display:none; margin-left:4px; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.5); color:#fecaca; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:700; cursor:pointer;" title="Vaciar eventos atascados en la cola local">Limpiar Cola</button>
+        <span id="localQueueText">Cola: 0 OK</span>
+        <button type="button" id="btnClearLocalQueue" class="coord-only" onclick="clearStuckLocalQueue()" style="display:none; margin-left:4px; background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.5); color:#fecaca; border-radius:999px; padding:1px 6px; font-size:10px; font-weight:700; cursor:pointer;" title="Vaciar eventos atascados en la cola local">Limpiar Cola</button>
       </div>
 
-      <!-- FASE GLOBAL -->
-      <select id="cfgGlobalPhase" class="topbar-select phase-select" onchange="onGlobalPhaseChange()" title="Fase Global de Barrido">
+      <!-- CONTROLES EXCLUSIVOS COORDINADOR -->
+      <select id="cfgGlobalPhase" class="topbar-select phase-select coord-only" onchange="onGlobalPhaseChange()" title="Fase Global de Barrido">
         <option value="almacen">🏭 Fase 1: Almacén</option>
         <option value="bodega">📦 Fase 2: Bodega</option>
         <option value="piso_venta">🛒 Fase 3: Piso de Vta.</option>
         <option value="libre">🔓 Fase Libre (Manual)</option>
       </select>
 
-      <input id="cfgSweepName" class="topbar-input" type="text" value="GARIBALDI" placeholder="Nombre Inventario (Ej: GARIBALDI)" title="Nombre para el archivo INV ... .txt" style="width: 175px;" />
-      <input id="cfgUserName" class="topbar-input" type="text" value="Analista de Inventario" placeholder="Operador" title="Nombre del operador" style="width: 145px;" />
+      <input id="cfgSweepName" class="topbar-input coord-only" type="text" value="GARIBALDI" placeholder="Nombre Inventario (Ej: GARIBALDI)" title="Nombre para el archivo INV ... .txt" style="width: 175px;" />
+      <input id="cfgUserName" class="topbar-input coord-only" type="text" value="Analista de Inventario" placeholder="Operador" title="Nombre del operador" style="width: 145px;" />
 
-      <!-- BOTÓN DATA MAESTRO -->
-      <button id="btnToggleDataTab" class="btn btn-sm" onclick="toggleDataTabVisibility()" title="Mostrar u ocultar catálogo DATA_MAESTRO">
+      <button id="btnToggleDataTab" class="btn btn-sm coord-only" onclick="toggleDataTabVisibility()" title="Mostrar u ocultar catálogo DATA_MAESTRO">
         📦 DATA Maestro (<span id="top-cnt-data">0</span>)
       </button>
 
-      <button class="btn btn-sm" onclick="exportBackupJSON()" title="Descargar respaldo JSON">💾</button>
-      <button class="btn btn-success btn-sm" onclick="exportFullExcel()" title="Exportar libro Excel consolidado de los 4 grupos">📊 Excel</button>
+      <button class="btn btn-sm coord-only" onclick="exportBackupJSON()" title="Descargar respaldo JSON">💾</button>
+      <button class="btn btn-success btn-sm coord-only" onclick="exportFullExcel()" title="Exportar libro Excel consolidado de los 4 grupos">📊 Excel</button>
       <button class="btn btn-sm" onclick="toggleDarkMode()" title="Cambiar tema claro/oscuro">🌓</button>
-      <button class="btn btn-danger btn-sm" onclick="resetAllClean()" title="Vaciar todo">🧹</button>
+      <button class="btn btn-danger btn-sm coord-only" onclick="resetAllClean()" title="Vaciar todo">🧹</button>
     </div>
   </header>
 
-  <!-- NAVEGACIÓN DE PESTAÑAS -->
+  <!-- NAVEGACIÓN DE PESTAÑAS (PANEL DE COORDINADOR OCULTO TRAS CLAVE MAESTRA) -->
   <nav class="tabs-bar" id="tabsBar">
-    <button class="tab-btn hidden-tab" id="tabBtn-data" data-tab="tab-data" onclick="switchTab('tab-data')">
+    <button class="tab-btn hidden-tab coord-only" id="tabBtn-data" data-tab="tab-data" onclick="switchTab('tab-data')">
       📦 DATA (Maestro) <span class="tab-count" id="cnt-data">0</span>
     </button>
     <button class="tab-btn active" id="tabBtn-toma" data-tab="tab-toma" onclick="switchTab('tab-toma')">
-      🔫 Toma Física (4 Grupos) <span class="tab-count" id="cnt-active-sheet">G1 • C1 (0)</span>
+      🔫 Toma Física <span class="tab-count" id="cnt-active-sheet">G1 • C1 (0)</span>
     </button>
-    <button class="tab-btn" id="tabBtn-consolidado" data-tab="tab-consolidado" onclick="switchTab('tab-consolidado')">
+    <button class="tab-btn coord-only" id="tabBtn-consolidado" data-tab="tab-consolidado" onclick="switchTab('tab-consolidado')">
       📊 Consolidado 4 Grupos <span class="tab-count" id="cnt-total">0</span>
     </button>
-    <button class="tab-btn" id="tabBtn-consolidado-total" data-tab="tab-consolidado-total" onclick="switchTab('tab-consolidado-total')">
+    <button class="tab-btn coord-only" id="tabBtn-consolidado-total" data-tab="tab-consolidado-total" onclick="switchTab('tab-consolidado-total')">
       ⚖️ Consolidado Total <span class="tab-count" id="cnt-diff">0 dif</span>
     </button>
-    <button class="tab-btn stellar-tab" id="tabBtn-carga" data-tab="tab-carga" onclick="switchTab('tab-carga')">
+    <button class="tab-btn stellar-tab coord-only" id="tabBtn-carga" data-tab="tab-carga" onclick="switchTab('tab-carga')">
       ⚡ Carga Stellar (.TXT) <span class="tab-count" id="cnt-carga">0</span>
     </button>
-    <button class="tab-btn" id="tabBtn-bitacora" data-tab="tab-bitacora" onclick="switchTab('tab-bitacora')">
+    <button class="tab-btn coord-only" id="tabBtn-bitacora" data-tab="tab-bitacora" onclick="switchTab('tab-bitacora')">
       📜 Bitácora Local <span class="tab-count" id="cnt-bit">0</span>
     </button>
   </nav>
@@ -1213,8 +1464,8 @@
     <!-- ==================== PESTAÑA 1: TOMA FÍSICA EN VIVO (4 GRUPOS + DOBLE CONTEO) ==================== -->
     <section id="tab-toma" class="tab-panel active">
 
-      <!-- SELECTOR RÁPIDO DE 4 GRUPOS INDEPENDIENTES + DOBLE CONTEO -->
-      <div class="group-selector-bar">
+      <!-- SELECTOR RÁPIDO DE 4 GRUPOS INDEPENDIENTES + DOBLE CONTEO (SOLO COORDINADOR) -->
+      <div class="group-selector-bar coord-only">
         <div class="selector-panel">
           <div class="selector-panel-title">
             <span>👥 1. Selecciona Grupo de Trabajo (4 Grupos Independientes)</span>
@@ -1268,52 +1519,73 @@
             <div class="card-subtitle">Escanea con cámara o lector, o busca por nombre/código. Cada lectura genera su <code>ID_Evento</code> único anti-duplicados y suena al instante.</div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:7px; flex-shrink:0;">
-            <button class="btn btn-success btn-sm" onclick="openPasteModal('ACTIVE_SHEET')">📋 Pegar Filas</button>
+            <button class="btn btn-success btn-sm coord-only" onclick="openPasteModal('ACTIVE_SHEET')">📋 Pegar Filas</button>
             <button class="btn btn-sm" onclick="addEmptyActiveRow()">➕ Fila Manual</button>
-            <button class="btn btn-ghost btn-sm" onclick="clearActiveGroupSheet()">🗑️ Vaciar Hoja Actual</button>
+            <button class="btn btn-ghost btn-sm coord-only" onclick="clearActiveGroupSheet()">🗑️ Vaciar Hoja Actual</button>
           </div>
         </div>
 
-        <!-- CAJÓN ESCÁNER + BUSCADOR EN VIVO -->
-        <div class="deck-box scanner-focus-box">
-          <div class="deck-label">
-            <span>🔫 Escáner Código de Barra / Buscador en Vivo (DATA_MAESTRO + Grupo Actual)</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" class="btn btn-sm" id="btnScanAutoMode" onclick="toggleScanAutoIncrement()" title="Por defecto dirige a la ubicación para ingresar cantidad (+ o -). Actívalo solo si deseas sumar +1 automático al escanear.">
-                🎯 Modo: Ir a Ubicación (Sin +1 Auto)
-              </button>
+        <!-- DOBLE CAJÓN DE BÚSQUEDA INDEPENDIENTE -->
+        <div class="dual-search-grid">
+          <!-- CAJÓN 1: SKU MAESTRO (CATÁLOGO COMPLETO + DICTADO DE VOZ EN ESPAÑOL + CÁMARA BARRAS) -->
+          <div class="deck-box scanner-focus-box">
+            <div class="deck-label">
+              <span>🔍 Cajón 1 — SKU Maestro (Catálogo Completo + Voz)</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnScanAutoMode" onclick="toggleScanAutoIncrement()" title="Por defecto dirige a la ubicación para ingresar cantidad (+ o -). Actívalo solo si deseas sumar +1 automático al escanear.">
+                  🎯 Modo: Ir a Ubicación (Sin +1 Auto)
+                </button>
+              </div>
             </div>
-          </div>
-          <div class="deck-row">
-            <input id="scannerInputMain" class="scanner-input" type="text" autocomplete="off"
-              placeholder="Escanea Código de Barra o escribe Producto / Código Stellar..."
-              oninput="onScannerLiveInput()"
-              onfocus="onScannerLiveInput()"
-              onkeydown="handleScannerKeyDown(event)" />
+            <div class="deck-row">
+              <input id="scannerInputMain" class="scanner-input" type="text" autocomplete="off"
+                placeholder="Buscar en DATA Maestro (palabras sueltas, barra o Stellar)..."
+                oninput="onScannerLiveInput()"
+                onfocus="onScannerLiveInput()"
+                onkeydown="handleScannerKeyDown(event)" />
 
-            <div style="display:inline-flex; align-items:center; gap:5px;">
-              <select id="scanTargetLocMain" class="select" title="Ubicación donde se sumará la lectura">
-                <option value="almacen" selected>🏭 Almacén</option>
-                <option value="bodega">📦 Bodega</option>
-                <option value="piso">📍 Piso de Vta.</option>
-                <option value="merma">🗑️ Merma</option>
+              <button id="btnVoiceSearchMain" class="btn btn-voice" type="button" onclick="toggleVoiceDictationMain()" title="Dictar nombre del producto en español (reemplazo de OCR)">🎙️ Dictar</button>
+              <button class="btn btn-primary" type="button" onclick="togglePhoneCameraScanner()" title="Escanear código de barras con cámara">📷 Barras</button>
+
+              <div style="display:inline-flex; align-items:center; gap:5px;">
+                <select id="scanTargetLocMain" class="select" title="Ubicación donde se sumará la lectura">
+                  <option value="almacen" selected>🏭 Almacén</option>
+                  <option value="bodega">📦 Bodega</option>
+                  <option value="piso">📍 Piso de Vta.</option>
+                  <option value="merma">🗑️ Merma</option>
+                </select>
+                <span id="scanLocLockBadge" class="badge badge-info" title="Controlado por la Fase Global superior">🔒 Fase</span>
+              </div>
+
+              <button class="btn btn-primary" onclick="processScannerSubmit()">Ir</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearScannerBox()" title="Limpiar Cajón 1">✖</button>
+            </div>
+            <div id="voiceStatusLine" class="voice-status-line"></div>
+            <div id="scannerDropMain" class="live-search-dropdown"></div>
+          </div>
+
+          <!-- CAJÓN 2: SKUs YA AGREGADOS EN EL BARRIDO ACTUAL (AISLADO POR GRUPO Y CONTEO) -->
+          <div class="deck-box sweep-search-box">
+            <div class="deck-label">
+              <span>📋 Cajón 2 — Ya Agregados en Barrido (<strong id="sweepSearchSheetLabel">G1_Conteo_1</strong>)</span>
+              <span class="badge badge-ok" id="sweepSearchCountBadge">0 SKUs</span>
+            </div>
+            <div class="deck-row">
+              <input id="filterTextActive" class="sweep-input" type="text" autocomplete="off"
+                placeholder="Buscar SOLO en lo ya contado en esta ronda..."
+                oninput="onSweepSearchInput()"
+                onfocus="onSweepSearchInput()"
+                onkeydown="handleSweepSearchKeyDown(event)" />
+              <select id="filterDeptActive" class="select" style="width:125px;" onchange="activePage=1; renderActiveSheetTable()" title="Filtrar barrido por Departamento">
+                <option value="">Todos Dep.</option>
               </select>
-              <span id="scanLocLockBadge" class="badge badge-info" title="Controlado por la Fase Global superior">🔒 Fase</span>
+              <select id="filterGroupActive" class="select" style="width:125px;" onchange="activePage=1; renderActiveSheetTable()" title="Filtrar barrido por Grupo">
+                <option value="">Todos Grp.</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="clearSweepSearchBox()" title="Limpiar Cajón 2">✖</button>
             </div>
-
-            <button class="btn btn-primary" type="button" onclick="togglePhoneCameraScanner()" title="Escanear con cámara del teléfono">📷 Cámara</button>
-
-            <select id="filterDeptActive" class="select" style="width:140px;" onchange="activePage=1; renderActiveSheetTable()" title="Filtrar por Departamento">
-              <option value="">Todos los Dep.</option>
-            </select>
-            <select id="filterGroupActive" class="select" style="width:140px;" onchange="activePage=1; renderActiveSheetTable()" title="Filtrar por Grupo">
-              <option value="">Todos los Grupos</option>
-            </select>
-            <input id="filterTextActive" class="input" type="text" placeholder="Filtrar tabla..." style="width:145px;" oninput="scheduleActiveTableRender()" />
-            <button class="btn btn-primary" onclick="processScannerSubmit()">Ir</button>
-            <button class="btn btn-ghost btn-sm" onclick="clearScannerBox()" title="Limpiar buscador">✖</button>
+            <div id="sweepDropMain" class="live-search-dropdown"></div>
           </div>
-          <div id="scannerDropMain" class="live-search-dropdown"></div>
         </div>
 
         <!-- ALERTA VISUAL INSTANTÁNEA (VERDE REGISTRADO / ÁMBAR PROVISIONAL) -->
@@ -1477,41 +1749,51 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">⚡ Exportación Directa para Stellar (.TXT)</div>
-            <div class="card-subtitle">Genera el archivo plano <code>Codigo_Stellar,Conteo_Total</code> con extensión <strong>.txt</strong> listo para importar en Stellar Business ERP.</div>
+            <div class="card-title">⚡ Exportación Exacta para Stellar (.TXT) — Por Grupo y Conteo</div>
+            <div class="card-subtitle">Formato exacto: <code>CODIGO;CANTIDAD</code> • 6 dígitos con ceros a la izquierda • Orden ascendente • Sin encabezado • Catálogo base en <code>;0</code> para no contados • Salto de línea Windows (<code>\r\n</code>).</div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn" onclick="copyCargaTxt()">📋 Copiar TXT</button>
+            <button class="btn btn-primary" onclick="downloadCargaTxtFromServer()" title="Solicita el .TXT generado directamente desde Google Sheets">☁️ Descargar desde Servidor</button>
             <button id="btnDownloadCargaTxt" class="btn btn-success btn-lg" onclick="downloadCargaTxt()">⬇️ Descargar Archivo .TXT</button>
           </div>
         </div>
 
         <div class="toolbar-group" style="margin-bottom:14px;">
           <div>
-            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Alcance de Exportación</label>
-            <select id="txtGroupScope" class="select" onchange="renderCargaStellar()">
-              <option value="ALL" selected>🌐 Consolidado General (4 Grupos Unidos)</option>
-              <option value="1">1️⃣ Solo Grupo 1 (G1)</option>
-              <option value="2">2️⃣ Solo Grupo 2 (G2)</option>
-              <option value="3">3️⃣ Solo Grupo 3 (G3)</option>
-              <option value="4">4️⃣ Solo Grupo 4 (G4)</option>
+            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Grupo</label>
+            <select id="txtGroupScope" class="select" onchange="txtFileNameEdited=false; renderCargaStellar()">
+              <option value="1" selected>1️⃣ Grupo 1 (G1)</option>
+              <option value="2">2️⃣ Grupo 2 (G2)</option>
+              <option value="3">3️⃣ Grupo 3 (G3)</option>
+              <option value="4">4️⃣ Grupo 4 (G4)</option>
+              <option value="ALL">🌐 Consolidado General (4 Grupos)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Conteo</label>
+            <select id="txtConteoScope" class="select" onchange="txtFileNameEdited=false; renderCargaStellar()">
+              <option value="1" selected>1️⃣ Conteo 1</option>
+              <option value="2">2️⃣ Conteo 2</option>
+              <option value="DEF">⚖️ Definitivo (C1/C2/C3)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Cruce Catálogo Base</label>
+            <select id="txtFilterZero" class="select" onchange="renderCargaStellar()">
+              <option value="GROUP_BASE_ZERO" selected>Catálogo base del grupo (no contados = ;0)</option>
+              <option value="ALL_DATA">Todo DATA_MAESTRO completo (no contados = ;0)</option>
+              <option value="ALL">Solo contados en el grupo</option>
+              <option value="GT0">Solo Conteo Total &gt; 0</option>
             </select>
           </div>
           <div>
             <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Separador</label>
             <select id="txtDelimiter" class="select" onchange="renderCargaStellar()">
-              <option value="," selected>Coma (,) — Formato CSV (.txt)</option>
-              <option value=";">Punto y coma (;)</option>
+              <option value=";" selected>Punto y coma (;) — Exacto Stellar</option>
+              <option value=",">Coma (,)</option>
               <option value="\t">Tabulación (TAB)</option>
               <option value="|">Barra vertical (|)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Filtrar Cantidades</label>
-            <select id="txtFilterZero" class="select" onchange="renderCargaStellar()">
-              <option value="ALL" selected>Todos los contados (incluye 0)</option>
-              <option value="GT0">Solo Conteo Total &gt; 0</option>
-              <option value="ALL_DATA">Todo el DATA_MAESTRO completo (no contados = 0)</option>
             </select>
           </div>
           <div>
@@ -1525,13 +1807,13 @@
           <div>
             <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Encabezado</label>
             <select id="txtIncludeHeader" class="select" onchange="renderCargaStellar()">
-              <option value="NO" selected>Sin encabezado (Solo datos)</option>
+              <option value="NO" selected>Sin encabezado (Exacto)</option>
               <option value="YES">Con encabezado</option>
             </select>
           </div>
           <div>
             <label style="font-size:11px; font-weight:700; display:block; color:var(--text-muted);">Nombre Archivo (.txt)</label>
-            <input id="txtFileName" class="input mono" type="text" value="" style="width:230px;" oninput="txtFileNameEdited = true;" />
+            <input id="txtFileName" class="input mono" type="text" value="" style="width:240px;" oninput="txtFileNameEdited = true;" />
           </div>
         </div>
 
@@ -1808,44 +2090,57 @@
     </div>
   </div>
 
-  <!-- MODAL ESCÁNER CON CÁMARA DE TELÉFONO (CÓDIGO DE BARRAS + OCR NOMBRE FÍSICO) -->
+  <!-- MODAL CLAVE MAESTRA DE COORDINADOR -->
+  <div class="modal-backdrop" id="coordAuthModal" onclick="if(event.target===this){ closeModal('coordAuthModal'); }">
+    <div class="modal" style="max-width:420px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🔐 Acceso al Panel de Coordinador</div>
+          <div class="card-subtitle">Ingresa la clave maestra para habilitar consolidados, DATA Maestro, exportación .TXT y configuración.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModal('coordAuthModal')">✖</button>
+      </div>
+      <div style="display:grid; gap:10px;">
+        <div>
+          <label style="font-size:12px; font-weight:700;">Clave Maestra *</label>
+          <input id="coordMasterKeyInput" class="input mono" type="password" style="width:100%; font-size:15px;" placeholder="Ingresa la clave maestra..." onkeydown="if(event.key==='Enter'){ submitCoordinatorAuth(); }" />
+        </div>
+        <div id="coordAuthError" style="display:none; color:var(--danger); font-size:12px; font-weight:700;"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn" onclick="closeModal('coordAuthModal')">Cancelar</button>
+        <button type="button" id="btnSubmitCoordAuth" class="btn btn-primary" onclick="submitCoordinatorAuth()">🔓 Desbloquear Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SALIDA CONTROLADA (VERIFICA CERO PENDIENTES POR SUBIR) -->
+  <div class="modal-backdrop" id="controlledLogoutModal" onclick="if(event.target===this){ closeModal('controlledLogoutModal'); }">
+    <div class="modal" style="max-width:460px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="logoutModalTitle">🚪 Salida Controlada de Sesión</div>
+          <div class="card-subtitle" id="logoutModalSubtitle">Verificando que no queden registros pendientes por subir...</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModal('controlledLogoutModal')">✖</button>
+      </div>
+      <div id="logoutModalBody" style="font-size:13px; margin-bottom:14px;"></div>
+      <div id="logoutModalActions" style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ESCÁNER DE CÓDIGO DE BARRAS CON CÁMARA DE TELÉFONO (SIN OCR; BÚSQUEDA POR VOZ EN CAJÓN 1) -->
   <div class="modal-backdrop" id="phoneCameraModal" onclick="if(event.target===this){ closePhoneCameraScanner(); }" onkeydown="if(event.key==='Escape'){ event.preventDefault(); closePhoneCameraScanner(); }">
     <div class="modal" style="max-width:460px;">
       <div class="card-header" style="margin-bottom:8px; padding-bottom:8px;">
-        <div class="card-title" id="phoneCameraTitle">📷 Escáner Cámara</div>
+        <div class="card-title" id="phoneCameraTitle">📷 Escáner Código de Barras</div>
         <button class="btn btn-ghost btn-sm" type="button" onclick="closePhoneCameraScanner()">✖</button>
-      </div>
-
-      <!-- Selector Dual: Código de Barras (Auto) vs Leer Nombre Físico (OCR) -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-        <button type="button" id="camModeBarcodeBtn" class="btn btn-sm btn-primary" onclick="setPhoneCameraMode('barcode')">📊 Código de Barras</button>
-        <button type="button" id="camModeOcrBtn" class="btn btn-sm" onclick="setPhoneCameraMode('ocr')">🔤 Leer Nombre (OCR)</button>
       </div>
 
       <div id="phoneCameraStatus" style="font-size:12px; color:var(--text-muted); margin-bottom:8px; min-height:18px;"></div>
 
       <div id="phoneCameraVideoWrap" style="position:relative; background:#000; border-radius:8px; overflow:hidden; aspect-ratio:4/3;">
         <video id="phoneCameraVideo" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover;"></video>
-        <!-- Guía visual de encuadre para lectura de nombre/etiqueta en modo OCR -->
-        <div id="camOcrGuideOverlay" style="display:none; position:absolute; inset:0; pointer-events:none; align-items:center; justify-content:center;">
-          <div style="width:88%; height:56%; border:2px dashed #38bdf8; border-radius:8px; box-shadow:0 0 0 9999px rgba(0,0,0,0.38); display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px;">
-            <span style="background:rgba(15,23,42,0.82); color:#f8fafc; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px;">Encuadra el nombre del producto aquí</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Controles y resultados para modo OCR -->
-      <div id="camOcrControlsBox" style="display:none; margin-top:8px;">
-        <button type="button" id="btnCaptureOcrName" class="btn btn-primary" style="width:100%; justify-content:center; font-weight:800;" onclick="captureAndReadProductNameOCR()">
-          📸 Capturar y Buscar Nombre
-        </button>
-        <div id="camOcrResultsPanel" style="display:none; margin-top:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px;">
-          <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
-            <input id="camOcrDetectedInput" class="input" type="text" placeholder="Texto leído (puedes corregirlo)..." style="font-size:12px; padding:5px 8px;" oninput="refreshOcrMatchesFromInput()" />
-            <button type="button" class="btn btn-sm" onclick="sendOcrTextToMainSearch()" title="Pasar texto al buscador principal">🔎</button>
-          </div>
-          <div id="camOcrMatchesList" style="max-height:36vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
@@ -1864,8 +2159,12 @@
     const STORAGE_KEY = 'stellar_inv_garibaldi_4g_state_v1';
     const QUEUE_STORAGE_KEY = 'stellar_inv_garibaldi_4g_queue_v1';
     const C3_QUEUE_STORAGE_KEY = 'stellar_inv_garibaldi_4g_c3_queue_v1';
+    const SESSION_STORAGE_KEY = 'stellar_inv_garibaldi_4g_session_v1';
+    const LOCAL_FALLBACK_MASTER_KEY = 'GARIBALDI2026';
     const IDB_NAME = 'StellarInventarioGaribaldi4GDB';
+    const IDB_VERSION = 2;
     const IDB_STORE = 'appState';
+    const IDB_QUEUE_STORE = 'offlineQueue';
 
     const ALL_GROUP_SHEETS = [
       'G1_Conteo_1', 'G1_Conteo_2',
@@ -1926,7 +2225,7 @@
       const clean = [];
       for (const item of state.data) {
         if (!item) continue;
-        const st = normCode(item.stellar || item.codigo_stellar);
+        const st = padStellar6(item.stellar || item.codigo_stellar);
         const bc = normCode(item.barcode || item.codigo_barra) || '-';
         const cleanItem = {
           stellar: st,
@@ -2027,7 +2326,47 @@
     }
 
     function generateUniqueEventId() {
-      return 'EVT-' + Date.now() + '-' + deviceTag.replace(/[^A-Za-z0-9]/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function padStellar6(val) {
+      const raw = normCode(val).replace(/\s+/g, '');
+      if (!raw) return '';
+      if (/^\d+$/.test(raw)) {
+        return raw.length <= 6 ? raw.padStart(6, '0') : raw;
+      }
+      return raw;
+    }
+
+    function normalizeSearchText(raw) {
+      return String(raw ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function matchesSmartTokens(fieldsArray, rawQuery) {
+      const qNorm = normalizeSearchText(rawQuery);
+      if (!qNorm) return true;
+      const tokens = qNorm.split(' ').filter(Boolean);
+      if (tokens.length === 0) return true;
+      const combined = normalizeSearchText(fieldsArray.join(' '));
+      const rawJoined = fieldsArray.join(' ').toLowerCase();
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (!combined.includes(t) && !rawJoined.includes(t)) return false;
+      }
+      return true;
     }
 
     function getActiveSheetName() {
@@ -2085,8 +2424,9 @@
       const dd = String(now.getDate()).padStart(2, '0');
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yy = String(now.getFullYear()).slice(-2);
-      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
-      const scopeTag = scope === 'ALL' ? '4GRUPOS' : `G${scope}`;
+      const scope = document.getElementById('txtGroupScope')?.value || '1';
+      const cScope = document.getElementById('txtConteoScope')?.value || '1';
+      const scopeTag = scope === 'ALL' ? '4GRUPOS' : `G${scope}_C${cScope}`;
       const grp = (document.getElementById('cfgSweepName')?.value || state.sweepName || 'GARIBALDI').trim().toUpperCase();
       return `INV ${grp} ${scopeTag} ${dd}.${mm}.${yy}.txt`;
     }
@@ -2168,9 +2508,12 @@
 
     function updateAudioToggleVisual() {
       const btn = document.getElementById('btnSoundToggle');
-      if (!btn) return;
-      btn.textContent = state.soundEnabled ? '🔊 Sonido ON' : '🔇 Silencio';
-      btn.classList.toggle('btn-success', state.soundEnabled);
+      if (btn) {
+        btn.textContent = state.soundEnabled ? '🔊 Sonido ON' : '🔇 Silencio';
+        btn.classList.toggle('btn-success', state.soundEnabled);
+      }
+      const btnTop = document.getElementById('btnSoundToggleTop');
+      if (btnTop) btnTop.textContent = state.soundEnabled ? '🔊' : '🔇';
     }
 
     function toggleScanAutoIncrement() {
@@ -2194,41 +2537,55 @@
     /* =========================================================================
        PERSISTENCIA LOCAL (INDEXEDDB + LOCALSTORAGE)
        ========================================================================= */
+    function openAppIDB() {
+      return new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            if (!db.objectStoreNames.contains(IDB_QUEUE_STORE)) db.createObjectStore(IDB_QUEUE_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
     function idbWrite(dataObj) {
-      try {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-            req.result.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => {
-          const tx = req.result.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).put(dataObj, 'current');
-        };
-      } catch (e) {}
+      openAppIDB().then((db) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(dataObj, 'current');
+      }).catch(() => {});
     }
 
     function idbRead() {
-      return new Promise((resolve) => {
-        try {
-          const req = indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-              req.result.createObjectStore(IDB_STORE);
-            }
-          };
-          req.onsuccess = () => {
-            const tx = req.result.transaction(IDB_STORE, 'readonly');
-            const getReq = tx.objectStore(IDB_STORE).get('current');
-            getReq.onsuccess = () => resolve(getReq.result || null);
-            getReq.onerror = () => resolve(null);
-          };
-          req.onerror = () => resolve(null);
-        } catch (e) {
-          resolve(null);
-        }
-      });
+      return openAppIDB().then((db) => new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const getReq = tx.objectStore(IDB_STORE).get('current');
+        getReq.onsuccess = () => resolve(getReq.result || null);
+        getReq.onerror = () => resolve(null);
+      })).catch(() => null);
+    }
+
+    function idbWriteOfflineQueue(queueArr, sessionObj) {
+      openAppIDB().then((db) => {
+        const tx = db.transaction(IDB_QUEUE_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_QUEUE_STORE);
+        if (Array.isArray(queueArr)) store.put(queueArr, 'events');
+        if (sessionObj !== undefined) store.put(sessionObj, 'session');
+      }).catch(() => {});
+    }
+
+    function idbReadOfflineKey(keyName) {
+      return openAppIDB().then((db) => new Promise((resolve) => {
+        const tx = db.transaction(IDB_QUEUE_STORE, 'readonly');
+        const getReq = tx.objectStore(IDB_QUEUE_STORE).get(keyName);
+        getReq.onsuccess = () => resolve(getReq.result ?? null);
+        getReq.onerror = () => resolve(null);
+      })).catch(() => null);
     }
 
     function scheduleSaveState() {
@@ -2283,17 +2640,16 @@
         deduplicateSheetRows(s);
       }
 
-      loadEventQueueFromLocalStorage();
+      await loadEventQueueFromStorageAndIDB();
+      await initSessionLockState();
 
       document.getElementById('cfgSweepName').value = state.sweepName || 'GARIBALDI';
-      document.getElementById('cfgUserName').value = state.userName || 'Analista de Inventario';
+      document.getElementById('cfgUserName').value = (sessionState.active && sessionState.name) ? sessionState.name : (state.userName || 'Analista de Inventario');
       if (state.dark) document.body.classList.add('dark');
 
-      // Sincronizar Fase Global superior con la Ubicación del escáner inferior (y bloquear si no es Libre)
       const initialPhase = state.globalPhase || document.getElementById('cfgGlobalPhase')?.value || 'almacen';
       applyGlobalPhaseToLocation(initialPhase, false);
 
-      // Iniciar siempre sin +1 automático para dirigir a la ubicación y permitir conteo acumulativo (+ / -)
       state.scanAutoPlusOne = false;
 
       const initialUiMode = state.deviceUiMode || (window.innerWidth <= 768 ? 'phone' : 'pc');
@@ -2302,10 +2658,11 @@
       updateScanAutoModeVisual();
       rebuildDataIndexes();
       updateGroupSelectorVisuals();
+      applySessionRoleUI();
       renderAll();
 
       setTimeout(() => {
-        focusScannerInput(false);
+        if (sessionState.active) focusScannerInput(false);
       }, 80);
     }
 
@@ -2346,7 +2703,13 @@
        SELECTOR DE 4 GRUPOS INDEPENDIENTES + DOBLE CONTEO
        ========================================================================= */
     function selectWorkGroup(groupNum) {
+      if (!sessionState.isCoordinator) {
+        toast('Tu grupo está fijado en la sesión actual. Usa Salir (con 0 pendientes) para cambiar.', 'warn');
+        return;
+      }
       state.activeGroup = Number(groupNum) || 1;
+      sessionState.group = state.activeGroup;
+      persistSessionState();
       activePage = 1;
       activeHighlightedRowId = null;
       hideScanBanner();
@@ -2357,7 +2720,13 @@
     }
 
     function selectConteoMode(conteoNum) {
+      if (!sessionState.isCoordinator) {
+        toast('Tu número de conteo está fijado en la sesión actual. Usa Salir (con 0 pendientes) para cambiar.', 'warn');
+        return;
+      }
       state.activeConteo = Number(conteoNum) === 2 ? 2 : 1;
+      sessionState.conteo = state.activeConteo;
+      persistSessionState();
       activePage = 1;
       activeHighlightedRowId = null;
       hideScanBanner();
@@ -2406,6 +2775,18 @@
       const c2Sub = document.getElementById('cntModeStat-2');
       if (c1Sub) c1Sub.textContent = `${c1List.length} SKUs en G${g}_Conteo_1`;
       if (c2Sub) c2Sub.textContent = `${c2List.length} SKUs en G${g}_Conteo_2`;
+      const sweepSheetLbl = document.getElementById('sweepSearchSheetLabel');
+      if (sweepSheetLbl) sweepSheetLbl.textContent = sheetName;
+      if (typeof applySessionRoleUI === 'function' && sessionState && sessionState.active) {
+        const chipGroup = document.getElementById('sessionChipGroup');
+        const chipConteo = document.getElementById('sessionChipConteo');
+        if (chipGroup) chipGroup.textContent = `👥 Grupo ${g}`;
+        if (chipConteo) {
+          chipConteo.textContent = `🔁 Conteo ${c} (${sheetName})`;
+          chipConteo.classList.toggle('chip-c1', c === 1);
+          chipConteo.classList.toggle('chip-c2', c === 2);
+        }
+      }
     }
 
     /* =========================================================================
@@ -2470,54 +2851,60 @@
     }
 
     function renderScannerDropdown() {
+      // CAJÓN 1 (EXCLUSIVO CATÁLOGO MAESTRO COMPLETO): búsqueda por palabras sueltas, sin distinción de mayúsculas/tildes
       const input = document.getElementById('scannerInputMain');
       const drop = document.getElementById('scannerDropMain');
-      const q = (input?.value || '').trim().toLowerCase();
+      const rawQ = (input?.value || '').trim();
+      const qNorm = normalizeSearchText(rawQ);
 
-      if (!q) {
+      if (!rawQ) {
         drop.classList.remove('open');
         drop.innerHTML = '';
         return;
       }
 
-      const activeList = getActiveSheetList();
+      const tokens = qNorm.split(' ').filter(Boolean);
+      const qCompact = rawQ.toLowerCase();
+      const qPad6 = /^\d+$/.test(rawQ) ? padStellar6(rawQ) : '';
       const matches = [];
-      const seenKeys = new Set();
-
-      for (let i = 0; i < activeList.length; i++) {
-        const r = activeList[i];
-        const st = String(r.stellar || '').toLowerCase();
-        const bc = String(r.barcode || '').toLowerCase();
-        const pr = String(r.product || '').toLowerCase();
-        if (st.includes(q) || bc.includes(q) || pr.includes(q)) {
-          const score = (st === q || bc === q) ? 0 : (st.startsWith(q) || bc.startsWith(q) || pr.startsWith(q) ? 1 : 2);
-          matches.push({ source: 'ACTIVE', item: r, score });
-          seenKeys.add((r.stellar || '') + '|' + (r.barcode || ''));
-          if (matches.length >= 40) break;
-        }
-      }
 
       for (let i = 0; i < state.data.length; i++) {
         const d = state.data[i];
-        const key = (d.stellar || '') + '|' + (d.barcode || '');
-        if (seenKeys.has(key)) continue;
-        const st = String(d.stellar || '').toLowerCase();
-        const bc = String(d.barcode || '').toLowerCase();
-        const pr = String(d.product || '').toLowerCase();
-        if (st.includes(q) || bc.includes(q) || pr.includes(q)) {
-          const score = (st === q || bc === q) ? 0 : (st.startsWith(q) || bc.startsWith(q) || pr.startsWith(q) ? 1 : 2);
-          matches.push({ source: 'DATA', item: d, score: score + 3 });
-          seenKeys.add(key);
-          if (matches.length >= 60) break;
+        const stRaw = String(d.stellar || '');
+        const st6 = padStellar6(stRaw);
+        const bcRaw = String(d.barcode || '');
+        const prRaw = String(d.product || '');
+
+        let isMatch = false;
+        let score = 10;
+
+        if (stRaw.toLowerCase() === qCompact || (qPad6 && st6 === qPad6) || bcRaw.toLowerCase() === qCompact) {
+          isMatch = true;
+          score = 0;
+        } else if (matchesSmartTokens([stRaw, st6, bcRaw, prRaw, d.dept || '', d.group || ''], rawQ)) {
+          isMatch = true;
+          const prNorm = normalizeSearchText(prRaw);
+          if (stRaw.toLowerCase().startsWith(qCompact) || bcRaw.toLowerCase().startsWith(qCompact) || prNorm.startsWith(qNorm)) {
+            score = 1;
+          } else if (tokens.length > 0 && prNorm.includes(qNorm)) {
+            score = 2;
+          } else {
+            score = 3;
+          }
+        }
+
+        if (isMatch) {
+          matches.push({ source: 'DATA', item: d, score });
+          if (matches.length >= 80 && score > 0) break;
         }
       }
 
-      matches.sort((a, b) => a.score - b.score);
-      const top = matches.slice(0, 22);
+      matches.sort((a, b) => a.score - b.score || String(a.item.product || '').localeCompare(String(b.item.product || '')));
+      const top = matches.slice(0, 25);
 
       if (top.length === 0) {
         drop.innerHTML = `<div style="padding:10px 12px; color:var(--warning); font-weight:700;">
-          Presiona <strong>Enter</strong> para registrar "${escapeHtml(q)}" como <strong>Provisional</strong> en ${getActiveSheetName()}.
+          Sin coincidencias en DATA_MAESTRO (${state.data.length.toLocaleString('es-VE')} SKUs). Presiona <strong>Enter</strong> para registrar "${escapeHtml(rawQ)}" como <strong>Provisional</strong> en ${getActiveSheetName()}.
         </div>`;
         drop.classList.add('open');
         return;
@@ -2525,33 +2912,260 @@
 
       drop.innerHTML = top.map((m, idx) => {
         const it = m.item;
-        const tot = +(numVal(it.almacen) + numVal(it.bodega) + numVal(it.piso) + numVal(it.merma)).toFixed(4);
-        const badge = m.source === 'ACTIVE'
-          ? `<span class="badge badge-ok" style="margin-left:auto;">G${state.activeGroup} C${state.activeConteo}: ${fmtNum(tot)}</span>`
-          : `<span class="badge badge-info" style="margin-left:auto;">DATA</span>`;
-        const stLabel = escapeHtml(it.stellar || 'S/C');
+        const stLabel = escapeHtml(padStellar6(it.stellar) || 'S/C');
         const bcVal = (it.barcode && it.barcode !== '-') ? escapeHtml(it.barcode) : '';
         const deptVal = it.dept ? escapeHtml(it.dept) : '';
         return `
           <div class="ls-item ${idx === 0 ? 'active' : ''}"
-            data-source="${m.source}"
-            data-id="${escapeHtml(it.id || '')}"
-            data-stellar="${escapeHtml(it.stellar || '')}"
+            data-source="DATA"
+            data-id=""
+            data-stellar="${escapeHtml(padStellar6(it.stellar) || '')}"
             data-barcode="${escapeHtml(it.barcode || '')}"
-            onmousedown="selectDropdownItem('${m.source}', '${escapeJsAttr(it.id || '')}', '${escapeJsAttr(it.stellar || '')}', '${escapeJsAttr(it.barcode || '')}')">
+            onmousedown="selectDropdownItem('DATA', '', '${escapeJsAttr(padStellar6(it.stellar) || '')}', '${escapeJsAttr(it.barcode || '')}')">
             <div class="ls-item-main">
               <div class="ls-item-title">${escapeHtml(it.product || '(Sin nombre)')}</div>
               <div class="ls-item-meta">
                 <span class="code-pill-stellar">Stellar: ${stLabel}</span>
                 ${bcVal ? `<span class="code-pill-barra">Barra: ${bcVal}</span>` : ''}
                 ${deptVal ? `<span class="code-pill-dept">• ${deptVal}</span>` : ''}
-                ${badge}
+                <span class="badge badge-info" style="margin-left:auto;">MAESTRO</span>
               </div>
             </div>
           </div>
         `;
       }).join('');
       drop.classList.add('open');
+    }
+
+    /* =========================================================================
+       CAJÓN 2 (INDEPENDIENTE): BUSCADOR EXCLUSIVO DEL BARRIDO ACTUAL (GRUPO + CONTEO)
+       ========================================================================= */
+    let sweepDropTimer = null;
+
+    function clearSweepSearchBox() {
+      const inp = document.getElementById('filterTextActive');
+      const drop = document.getElementById('sweepDropMain');
+      if (inp) inp.value = '';
+      if (drop) {
+        drop.classList.remove('open');
+        drop.innerHTML = '';
+      }
+      activePage = 1;
+      renderActiveSheetTable();
+    }
+
+    function onSweepSearchInput() {
+      scheduleActiveTableRender();
+      clearTimeout(sweepDropTimer);
+      sweepDropTimer = setTimeout(() => {
+        renderSweepDropdown();
+      }, 90);
+    }
+
+    function renderSweepDropdown() {
+      const input = document.getElementById('filterTextActive');
+      const drop = document.getElementById('sweepDropMain');
+      if (!input || !drop) return;
+      const rawQ = (input.value || '').trim();
+      if (!rawQ) {
+        drop.classList.remove('open');
+        drop.innerHTML = '';
+        return;
+      }
+
+      const sheetName = getActiveSheetName();
+      const activeList = getActiveSheetList();
+      const matches = [];
+
+      for (let i = 0; i < activeList.length; i++) {
+        const r = activeList[i];
+        if (matchesSmartTokens([r.stellar || '', padStellar6(r.stellar), r.barcode || '', r.product || '', r.dept || '', r.group || ''], rawQ)) {
+          matches.push(r);
+          if (matches.length >= 20) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        drop.innerHTML = `<div style="padding:10px 12px; color:var(--text-muted); font-weight:700;">
+          No hay SKUs ya registrados que coincidan con "${escapeHtml(rawQ)}" en <strong>${sheetName}</strong>.
+        </div>`;
+        drop.classList.add('open');
+        return;
+      }
+
+      drop.innerHTML = matches.map((r, idx) => {
+        const tot = round4(numVal(r.almacen) + numVal(r.bodega) + numVal(r.piso) + numVal(r.merma));
+        const stLabel = escapeHtml(padStellar6(r.stellar) || 'PROV');
+        const bcVal = (r.barcode && r.barcode !== '-') ? escapeHtml(r.barcode) : '';
+        return `
+          <div class="ls-item ${idx === 0 ? 'active' : ''}"
+            data-rowid="${escapeHtml(r.id)}"
+            onmousedown="jumpToSweepRow('${escapeJsAttr(r.id)}')">
+            <div class="ls-item-main">
+              <div class="ls-item-title">${escapeHtml(r.product || '(Sin nombre)')}</div>
+              <div class="ls-item-meta">
+                <span class="code-pill-stellar">Stellar: ${stLabel}</span>
+                ${bcVal ? `<span class="code-pill-barra">Barra: ${bcVal}</span>` : ''}
+                <span class="badge badge-ok" style="margin-left:auto;">${sheetName}: ${fmtNum(tot)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      drop.classList.add('open');
+    }
+
+    function handleSweepSearchKeyDown(event) {
+      const drop = document.getElementById('sweepDropMain');
+      const isOpen = drop && drop.classList.contains('open');
+      const items = isOpen ? Array.from(drop.querySelectorAll('.ls-item')) : [];
+      if (event.key === 'ArrowDown' && items.length > 0) {
+        event.preventDefault();
+        let idx = items.findIndex(el => el.classList.contains('active'));
+        items[idx]?.classList.remove('active');
+        idx = (idx + 1) % items.length;
+        items[idx].classList.add('active');
+        items[idx].scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'ArrowUp' && items.length > 0) {
+        event.preventDefault();
+        let idx = items.findIndex(el => el.classList.contains('active'));
+        items[idx]?.classList.remove('active');
+        idx = (idx - 1 + items.length) % items.length;
+        items[idx].classList.add('active');
+        items[idx].scrollIntoView({ block: 'nearest' });
+      } else if (event.key === 'Escape') {
+        clearSweepSearchBox();
+      } else if (event.key === 'Enter' && items.length > 0) {
+        event.preventDefault();
+        const activeIdx = items.findIndex(el => el.classList.contains('active'));
+        const chosen = items[activeIdx >= 0 ? activeIdx : 0];
+        if (chosen?.dataset.rowid) jumpToSweepRow(chosen.dataset.rowid);
+      }
+    }
+
+    function jumpToSweepRow(rowId) {
+      const drop = document.getElementById('sweepDropMain');
+      if (drop) {
+        drop.classList.remove('open');
+        drop.innerHTML = '';
+      }
+      const targetLoc = document.getElementById('scanTargetLocMain')?.value || 'almacen';
+      activeHighlightedRowId = rowId;
+      renderActiveSheetTable();
+      requestAnimationFrame(() => {
+        const trEl = document.getElementById(`arow-${rowId}`);
+        if (trEl) trEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const qtyEl = document.getElementById(`qty-${rowId}-${targetLoc}`);
+        if (qtyEl) qtyEl.focus();
+      });
+    }
+
+    /* =========================================================================
+       DICTADO DE VOZ NATIVO EN ESPAÑOL (REEMPLAZO DE OCR) -> DIRECTO AL CAJÓN 1
+       ========================================================================= */
+    let speechRec = null;
+    let isVoiceListening = false;
+
+    function setVoiceStatus(msg, show = true) {
+      const el = document.getElementById('voiceStatusLine');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('show', Boolean(show && msg));
+    }
+
+    function updateVoiceBtnVisual(listening) {
+      const btn = document.getElementById('btnVoiceSearchMain');
+      if (!btn) return;
+      btn.classList.toggle('listening', listening);
+      btn.textContent = listening ? '⏹️ Escuchando...' : '🎙️ Dictar';
+    }
+
+    function stopVoiceDictationMain() {
+      isVoiceListening = false;
+      updateVoiceBtnVisual(false);
+      if (speechRec) {
+        try { speechRec.stop(); } catch (e) {}
+      }
+    }
+
+    function toggleVoiceDictationMain() {
+      if (isVoiceListening) {
+        stopVoiceDictationMain();
+        setVoiceStatus('', false);
+        return;
+      }
+
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        toast('Tu navegador no soporta dictado de voz nativo. Usa Chrome o Edge en Android/PC.', 'warn');
+        setVoiceStatus('Navegador sin Web Speech API (usa Chrome/Edge).', true);
+        return;
+      }
+
+      try {
+        if (!speechRec) {
+          speechRec = new SpeechRecognitionAPI();
+          speechRec.lang = 'es-VE';
+          speechRec.interimResults = true;
+          speechRec.continuous = false;
+          speechRec.maxAlternatives = 1;
+
+          speechRec.onstart = () => {
+            isVoiceListening = true;
+            updateVoiceBtnVisual(true);
+            setVoiceStatus('🎙️ Escuchando en español... di palabras clave del producto (ej. "harina pan arroz").', true);
+          };
+
+          speechRec.onresult = (event) => {
+            let transcript = '';
+            let isFinal = false;
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript + ' ';
+              if (event.results[i].isFinal) isFinal = true;
+            }
+            const cleaned = transcript.trim();
+            const inp = document.getElementById('scannerInputMain');
+            if (inp && cleaned) {
+              inp.value = cleaned;
+              renderScannerDropdown();
+            }
+            if (isFinal) {
+              setVoiceStatus(`✅ Dictado: "${cleaned}" — selecciona el producto en el Cajón 1.`, true);
+            } else if (cleaned) {
+              setVoiceStatus(`🎙️ Oyendo: "${cleaned}"...`, true);
+            }
+          };
+
+          speechRec.onerror = (event) => {
+            isVoiceListening = false;
+            updateVoiceBtnVisual(false);
+            const errCode = event?.error || 'desconocido';
+            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+              setVoiceStatus('⚠️ Permiso de micrófono denegado. Habilítalo en el navegador.', true);
+            } else if (errCode === 'no-speech') {
+              setVoiceStatus('No se detectó voz. Toca 🎙️ Dictar e intenta de nuevo.', true);
+            } else {
+              setVoiceStatus(`Error de dictado (${errCode}). Intenta de nuevo.`, true);
+            }
+          };
+
+          speechRec.onend = () => {
+            isVoiceListening = false;
+            updateVoiceBtnVisual(false);
+          };
+        }
+
+        const inp = document.getElementById('scannerInputMain');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        speechRec.start();
+      } catch (err) {
+        isVoiceListening = false;
+        updateVoiceBtnVisual(false);
+        toast('No se pudo iniciar el micrófono. Verifica permisos.', 'warn');
+      }
     }
 
     function handleScannerKeyDown(event) {
@@ -2840,15 +3454,18 @@
         selGroup.value = groups.includes(prevG) ? prevG : '';
       }
 
+      const sweepSheetLbl = document.getElementById('sweepSearchSheetLabel');
+      const sweepCountBadge = document.getElementById('sweepSearchCountBadge');
+      if (sweepSheetLbl) sweepSheetLbl.textContent = sheetName;
+      if (sweepCountBadge) sweepCountBadge.textContent = `${list.length} SKUs`;
+
       const fGroup = selGroup?.value || '';
       const filtered = (fDept || fGroup || q)
         ? list.filter(r => {
             if (fDept && String(r.dept || '').trim() !== fDept) return false;
             if (fGroup && String(r.group || '').trim() !== fGroup) return false;
             if (!q) return true;
-            return String(r.stellar || '').toLowerCase().includes(q)
-              || String(r.barcode || '').toLowerCase().includes(q)
-              || String(r.product || '').toLowerCase().includes(q);
+            return matchesSmartTokens([r.stellar || '', padStellar6(r.stellar), r.barcode || '', r.product || '', r.dept || '', r.group || ''], q);
           })
         : list;
 
@@ -3949,56 +4566,95 @@
       return rows.filter(r => r.gMatrix[gNum]?.hasAnyDiff && r.hasAnyRevisar);
     }
 
+    function getBaseCatalogForGroup(groupScope) {
+      if (!Array.isArray(state.data) || state.data.length === 0) return [];
+      if (groupScope === 'ALL') return state.data;
+      const gNum = Number(groupScope) || 1;
+      const patterns = [`G${gNum}`, `GRUPO ${gNum}`, `GRUPO${gNum}`, String(gNum)];
+      const matched = state.data.filter(d => {
+        const grp = String(d.group || '').trim().toUpperCase();
+        const dep = String(d.dept || '').trim().toUpperCase();
+        return patterns.includes(grp) || patterns.includes(dep);
+      });
+      return matched.length > 0 ? matched : state.data;
+    }
+
     function getCargaStellarLines() {
       const { rows } = build4GroupConsolidatedModel();
-      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
-      const filterZero = document.getElementById('txtFilterZero')?.value || 'ALL';
+      const scope = document.getElementById('txtGroupScope')?.value || '1';
+      const conteoScope = document.getElementById('txtConteoScope')?.value || '1';
+      const filterZero = document.getElementById('txtFilterZero')?.value || 'GROUP_BASE_ZERO';
       const decFormat = document.getElementById('txtDecimalFormat')?.value || 'AUTO';
 
-      const pendingDiffRows = getPendingDiffRowsForScope(rows, scope);
+      const isSingleGroupRound = (scope !== 'ALL') && (conteoScope === '1' || conteoScope === '2');
+      const pendingDiffRows = isSingleGroupRound ? [] : getPendingDiffRowsForScope(rows, scope);
       const faltaCount = pendingDiffRows.length;
       const provisionalRows = getPendingProvisionalsForScope(scope);
-      const validRows = [];
-      const includedStellar = new Set();
 
-      for (const r of rows) {
-        const st = normCode(r.stellar);
-        if (!st) continue;
+      const qtyByCode = new Map();
+      const prodByCode = new Map();
 
-        let qtyToUse = null;
-        if (scope === 'ALL') {
-          if (typeof r.totalDef !== 'number') continue;
-          qtyToUse = r.totalDef;
-        } else {
-          const gNum = Number(scope);
-          const gC1 = r.gMatrix[gNum].c1;
-          const gC2 = r.gMatrix[gNum].c2;
-          if (gC1 === 0 && gC2 === 0) continue;
-          qtyToUse = gC2 > 0 ? gC2 : gC1;
+      if (filterZero === 'GROUP_BASE_ZERO' || filterZero === 'ALL_DATA') {
+        const catalogBase = filterZero === 'ALL_DATA' ? state.data : getBaseCatalogForGroup(scope);
+        for (const d of catalogBase) {
+          const code6 = padStellar6(d.stellar);
+          if (!code6) continue;
+          if (!qtyByCode.has(code6)) {
+            qtyByCode.set(code6, 0);
+            prodByCode.set(code6, `${d.product || ''} [No contado = 0]`);
+          }
         }
-
-        if (filterZero === 'GT0' && qtyToUse <= 0) continue;
-        includedStellar.add(st);
-        validRows.push({
-          stellar: st,
-          qtyNum: qtyToUse,
-          qtyStr: formatQtyForStellar(qtyToUse, decFormat),
-          product: r.product
-        });
       }
 
-      if (filterZero === 'ALL_DATA' && state.data.length > 0) {
-        for (const d of state.data) {
-          const st = normCode(d.stellar);
-          if (!st || includedStellar.has(st)) continue;
-          includedStellar.add(st);
-          validRows.push({
-            stellar: st,
-            qtyNum: 0,
-            qtyStr: formatQtyForStellar(0, decFormat),
-            product: `${d.product || ''} [No contado = 0]`
-          });
+      if (isSingleGroupRound) {
+        const gNum = Number(scope) || 1;
+        const cNum = Number(conteoScope) === 2 ? 2 : 1;
+        const sheetName = `G${gNum}_Conteo_${cNum}`;
+        const list = state.sheets[sheetName] || [];
+        for (const r of list) {
+          const code6 = padStellar6(r.stellar);
+          if (!code6) continue;
+          const rowTot = round4(numVal(r.almacen) + numVal(r.bodega) + numVal(r.piso) + numVal(r.merma));
+          qtyByCode.set(code6, round4((qtyByCode.get(code6) || 0) + rowTot));
+          prodByCode.set(code6, r.product || prodByCode.get(code6) || '');
         }
+      } else {
+        for (const r of rows) {
+          const code6 = padStellar6(r.stellar);
+          if (!code6) continue;
+
+          let qtyToUse = null;
+          if (scope === 'ALL') {
+            if (conteoScope === '1') qtyToUse = r.totalC1;
+            else if (conteoScope === '2') qtyToUse = r.totalC2;
+            else {
+              if (typeof r.totalDef !== 'number') continue;
+              qtyToUse = r.totalDef;
+            }
+          } else {
+            const gNum = Number(scope);
+            const gC1 = r.gMatrix[gNum].c1;
+            const gC2 = r.gMatrix[gNum].c2;
+            if (gC1 === 0 && gC2 === 0) continue;
+            qtyToUse = gC2 > 0 ? gC2 : gC1;
+          }
+
+          qtyByCode.set(code6, round4((qtyByCode.get(code6) || 0) + numVal(qtyToUse)));
+          prodByCode.set(code6, r.product || prodByCode.get(code6) || '');
+        }
+      }
+
+      const sortedCodes = Array.from(qtyByCode.keys()).sort((a, b) => (a < b ? -1 : (a > b ? 1 : 0)));
+      const validRows = [];
+      for (const code6 of sortedCodes) {
+        const qtyNum = round4(qtyByCode.get(code6) || 0);
+        if (filterZero === 'GT0' && qtyNum <= 0) continue;
+        validRows.push({
+          stellar: code6,
+          qtyNum,
+          qtyStr: formatQtyForStellar(qtyNum, decFormat),
+          product: prodByCode.get(code6) || ''
+        });
       }
 
       return { validRows, faltaCount, pendingDiffRows, provisionalRows };
@@ -4011,7 +4667,7 @@
       }
 
       const { validRows, faltaCount, provisionalRows } = getCargaStellarLines();
-      const rawDelim = document.getElementById('txtDelimiter')?.value || ',';
+      const rawDelim = document.getElementById('txtDelimiter')?.value || ';';
       const delim = rawDelim === '\\t' ? '\t' : rawDelim;
       const includeHeader = document.getElementById('txtIncludeHeader')?.value === 'YES';
 
@@ -4035,8 +4691,8 @@
         alertsHtml.push(`
           <div class="alert alert-danger">
             <div>
-              <strong>⛔ Descarga Bloqueada: Hay ${faltaCount} SKU(s) con diferencia entre Conteo 1 y Conteo 2 que faltan por revisar en Consolidado Total.</strong>
-              No se permite descargar el archivo <code>.TXT</code> hasta que todos los SKUs con diferencia sean revisados en <strong>Consolidado Total</strong>.
+              <strong>⛔ Descarga Definitiva Bloqueada: Hay ${faltaCount} SKU(s) con diferencia entre Conteo 1 y Conteo 2 sin auditar en Consolidado Total.</strong>
+              Para descargar el consolidado definitivo resuelve las diferencias, o selecciona una ronda individual (Conteo 1 o Conteo 2).
             </div>
             <button class="btn btn-danger btn-sm" onclick="goReviewPendingDiffs()">⚖️ Revisar en Consolidado Total</button>
           </div>
@@ -4049,7 +4705,6 @@
           <div class="alert alert-warn">
             <div>
               <strong>⚠️ Alerta de Validación: Hay ${provisionalRows.length} producto(s) provisional(es) con cantidad &gt; 0 (${fmtNum(totalProvUnits)} und.) sin Codigo_Stellar asignado.</strong>
-              No se incluirán en el archivo <code>.TXT</code> hasta que sean homologados en Toma Física.
             </div>
             <button class="btn btn-warning btn-sm" onclick="goFixProvisionals()">🔍 Asignar Codigo_Stellar</button>
           </div>
@@ -4057,7 +4712,6 @@
       }
 
       alertBox.innerHTML = alertsHtml.join('');
-
       document.getElementById('carga-summary-badge').textContent = `${validRows.length.toLocaleString('es-VE')} registros`;
 
       const tbody = document.getElementById('tbody-carga');
@@ -4069,7 +4723,7 @@
           <tr>
             <td style="color:var(--text-muted);">${idx + 1}</td>
             <td class="mono" style="font-weight:800;">${escapeHtml(item.stellar)}</td>
-            <td class="num-right mono" style="font-weight:800; color:var(--success);">${escapeHtml(item.qtyStr)}</td>
+            <td class="num-right mono" style="font-weight:800; color:${item.qtyNum > 0 ? 'var(--success)' : 'var(--text-muted)'};">${escapeHtml(item.qtyStr)}</td>
             <td style="color:var(--text-muted); font-size:11.5px;">${escapeHtml(item.product)}</td>
           </tr>
         `).join('');
@@ -4081,6 +4735,38 @@
         lines.push(`${item.stellar}${delim}${item.qtyStr}`);
       }
       document.getElementById('txtPreviewArea').value = lines.join('\r\n');
+    }
+
+    async function downloadCargaTxtFromServer() {
+      if (!cloudEnabled || !cloudUrl) {
+        toast('Configura primero la URL de Google Sheets para descargar directo del servidor.', 'warn');
+        return;
+      }
+      const gScope = document.getElementById('txtGroupScope')?.value || '1';
+      const cScope = document.getElementById('txtConteoScope')?.value || '1';
+      if (gScope === 'ALL' || cScope === 'DEF') {
+        toast('La exportación directa de servidor aplica por Grupo (G1–G4) y Conteo (1 o 2).', 'info');
+        return;
+      }
+      const filterZero = document.getElementById('txtFilterZero')?.value || 'GROUP_BASE_ZERO';
+      const decFormat = document.getElementById('txtDecimalFormat')?.value || 'AUTO';
+      const srvScope = filterZero === 'ALL_DATA' ? 'ALL_DATA' : 'GROUP_AUTO';
+      try {
+        toast(`Generando .TXT exacto G${gScope}_Conteo_${cScope} en servidor...`, 'info');
+        const url = `${cloudUrl}?action=export_txt&grupo=${encodeURIComponent(gScope)}&conteo=${encodeURIComponent(cScope)}&scope=${encodeURIComponent(srvScope)}&dec=${encodeURIComponent(decFormat)}&t=${Date.now()}`;
+        const resp = await fetch(url, { method: 'GET', cache: 'no-store' });
+        const data = await resp.json();
+        if (data && data.ok && data.export_data) {
+          let fileName = (document.getElementById('txtFileName').value || getDefaultTxtFilename()).trim();
+          if (!fileName.toLowerCase().endsWith('.txt')) fileName += '.txt';
+          downloadTextFile(data.export_data.content, fileName, 'text/plain;charset=utf-8');
+          toast(`☁️ ${fileName} descargado (${data.export_data.total_skus} SKUs | ${data.export_data.zero_skus} en ;0).`, 'success');
+        } else {
+          toast('El servidor no pudo generar el TXT: ' + (data?.error || 'error'), 'danger');
+        }
+      } catch (e) {
+        toast('Sin conexión con servidor. Usa el botón Descargar Archivo .TXT local.', 'warn');
+      }
     }
 
     function openProvisionalWarningModal(provisionalRows) {
@@ -4197,9 +4883,11 @@
     }
 
     function downloadCargaTxt() {
-      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const scope = document.getElementById('txtGroupScope')?.value || '1';
+      const cScope = document.getElementById('txtConteoScope')?.value || '1';
+      const isSingleRound = (scope !== 'ALL') && (cScope === '1' || cScope === '2');
       const { rows } = build4GroupConsolidatedModel();
-      const pendingDiffRows = getPendingDiffRowsForScope(rows, scope);
+      const pendingDiffRows = isSingleRound ? [] : getPendingDiffRowsForScope(rows, scope);
       if (pendingDiffRows.length > 0) {
         playScanBeep('provisional');
         toast(`⛔ Descarga bloqueada: falta revisar ${pendingDiffRows.length} SKU(s) con diferencia en Consolidado Total.`, 'error');
@@ -4217,9 +4905,11 @@
     }
 
     function copyCargaTxt() {
-      const scope = document.getElementById('txtGroupScope')?.value || 'ALL';
+      const scope = document.getElementById('txtGroupScope')?.value || '1';
+      const cScope = document.getElementById('txtConteoScope')?.value || '1';
+      const isSingleRound = (scope !== 'ALL') && (cScope === '1' || cScope === '2');
       const { rows } = build4GroupConsolidatedModel();
-      const pendingDiffRows = getPendingDiffRowsForScope(rows, scope);
+      const pendingDiffRows = isSingleRound ? [] : getPendingDiffRowsForScope(rows, scope);
       if (pendingDiffRows.length > 0) {
         playScanBeep('provisional');
         toast(`⛔ Copia bloqueada: falta revisar ${pendingDiffRows.length} SKU(s) con diferencia en Consolidado Total.`, 'error');
@@ -4277,28 +4967,37 @@
     let localDataSig = localStorage.getItem('stellar_garibaldi_data_sig') || '';
     let hasInitialCloudSync = false;
 
-    function loadEventQueueFromLocalStorage() {
+    let cloudRetryAttempt = 0;
+
+    async function loadEventQueueFromStorageAndIDB() {
+      const cutoff = Date.now() - (24 * 60 * 60 * 1000);
+      const mergedMap = new Map();
+
+      const ingestList = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (const ev of arr) {
+          if (!ev || typeof ev !== 'object') continue;
+          const evId = normCode(ev.uuid || ev.id_evento);
+          if (!evId || !ev.hoja_conteo) continue;
+          if ((Number(ev.created_at) || 0) < cutoff) continue;
+          ev.uuid = evId;
+          ev.id_evento = evId;
+          if (!mergedMap.has(evId)) mergedMap.set(evId, ev);
+        }
+      };
+
       try {
         const raw = localStorage.getItem(QUEUE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            const cutoff = Date.now() - (12 * 60 * 60 * 1000);
-            persistentEventQueue = parsed.filter(ev =>
-              ev &&
-              typeof ev === 'object' &&
-              ev.id_evento &&
-              ev.hoja_conteo &&
-              (Number(ev.created_at) || 0) >= cutoff
-            );
-            if (persistentEventQueue.length !== parsed.length) {
-              localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(persistentEventQueue));
-            }
-          }
-        }
-      } catch (e) {
-        persistentEventQueue = [];
-      }
+        if (raw) ingestList(JSON.parse(raw));
+      } catch (e) {}
+
+      try {
+        const idbQueue = await idbReadOfflineKey('events');
+        if (Array.isArray(idbQueue)) ingestList(idbQueue);
+      } catch (e) {}
+
+      persistentEventQueue = Array.from(mergedMap.values()).sort((a, b) => (a.created_at || 0) - (b.created_at || 0));
+      saveEventQueueToLocalStorage();
       loadC3QueueFromLocalStorage();
       updateLocalQueueBadge();
     }
@@ -4307,6 +5006,7 @@
       try {
         localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(persistentEventQueue));
       } catch (e) {}
+      idbWriteOfflineQueue(persistentEventQueue, undefined);
       updateLocalQueueBadge();
     }
 
@@ -4315,10 +5015,10 @@
       const txt = document.getElementById('localQueueText');
       const btn = document.getElementById('btnClearLocalQueue');
       if (!pill || !txt) return;
-      const count = persistentEventQueue.length;
+      const count = persistentEventQueue.length + persistentC3Queue.size;
       pill.classList.toggle('pending', count > 0);
       txt.textContent = count > 0 ? `Cola: ${count} pend.` : 'Cola: 0 OK';
-      if (btn) btn.style.display = count > 0 ? 'inline-block' : 'none';
+      if (btn) btn.style.display = (count > 0 && sessionState.isCoordinator) ? 'inline-block' : 'none';
     }
 
     function clearStuckLocalQueue() {
@@ -4336,14 +5036,22 @@
     }
 
     function enqueueAntiDuplicateEvent(evData) {
-      const eventId = generateUniqueEventId();
+      const eventUuid = generateUniqueEventId();
+      const operatorName = (sessionState.active && sessionState.name)
+        ? sessionState.name
+        : (document.getElementById('cfgUserName')?.value.trim() || state.userName);
+      const targetGroup = sessionState.isCoordinator ? (evData.grupo_num || state.activeGroup) : sessionState.group;
+      const targetConteo = sessionState.isCoordinator ? (evData.conteo_num || state.activeConteo) : sessionState.conteo;
+      const targetSheet = `G${targetGroup}_Conteo_${targetConteo}`;
+
       const fullEvent = {
-        id_evento: eventId,
-        hoja_conteo: evData.hoja_conteo,
-        grupo_num: evData.grupo_num,
-        conteo_num: evData.conteo_num,
+        uuid: eventUuid,
+        id_evento: eventUuid,
+        hoja_conteo: targetSheet,
+        grupo_num: targetGroup,
+        conteo_num: targetConteo,
         codigo_barra: evData.codigo_barra || '-',
-        codigo_stellar: evData.codigo_stellar || '',
+        codigo_stellar: padStellar6(evData.codigo_stellar || ''),
         producto: evData.producto || '',
         dep: evData.dep || '',
         grupo: evData.grupo || '',
@@ -4353,22 +5061,22 @@
         modo: evData.modo || 'add',
         valores: evData.valores || null,
         estado: evData.estado || 'Sincronizado',
-        equipo: `${deviceTag} (${document.getElementById('cfgUserName')?.value.trim() || state.userName})`,
+        equipo: `${deviceTag} (${operatorName})`,
         created_at: Date.now()
       };
 
       persistentEventQueue.push(fullEvent);
       saveEventQueueToLocalStorage();
       scheduleCloudFlush();
-      return eventId;
+      return eventUuid;
     }
 
     function removeSkuFromLocalQueue(sheetName, stellar, barcode) {
-      const st = normCode(stellar);
+      const st = padStellar6(stellar);
       const bc = normCloudBarcode(barcode);
       persistentEventQueue = persistentEventQueue.filter(ev => {
         if (ev.hoja_conteo !== sheetName) return true;
-        if (st && normCode(ev.codigo_stellar) === st) return false;
+        if (st && padStellar6(ev.codigo_stellar) === st) return false;
         if (bc && normCloudBarcode(ev.codigo_barra) === bc) return false;
         return true;
       });
@@ -4381,11 +5089,10 @@
     }
 
     function computePendingLocalDeltasMap() {
-      // Calcula los deltas aún NO confirmados por ackIds para sumarlos visualmente sobre la respuesta de Google Sheets
       const map = new Map();
       for (const ev of persistentEventQueue) {
         if (ev.modo !== 'add') continue;
-        const st = normCode(ev.codigo_stellar);
+        const st = padStellar6(ev.codigo_stellar);
         const bc = normCloudBarcode(ev.codigo_barra);
         const skuKey = st ? `ST:${st}` : (bc ? `BC:${bc}` : '');
         if (!skuKey) continue;
@@ -4413,7 +5120,7 @@
         localTombstones.set(`${sheetName}|ALL`, ts);
         return;
       }
-      if (st) localTombstones.set(`${sheetName}|ST:${st}`, ts);
+      if (st) localTombstones.set(`${sheetName}|ST:${padStellar6(st)}`, ts);
       if (bc) localTombstones.set(`${sheetName}|BC:${bc}`, ts);
     }
 
@@ -4421,28 +5128,36 @@
       const now = Date.now();
       const allTs = localTombstones.get(`${sheetName}|ALL`) || 0;
       if (allTs && (now - allTs) < 40000) return true;
-      const st = normCode(stellar);
+      const st = padStellar6(stellar);
       const bc = normCloudBarcode(barcode);
       if (st && (now - (localTombstones.get(`${sheetName}|ST:${st}`) || 0)) < 40000) return true;
       if (bc && (now - (localTombstones.get(`${sheetName}|BC:${bc}`) || 0)) < 40000) return true;
       return false;
     }
 
-    function scheduleCloudFlush() {
+    function scheduleCloudFlush(customDelayMs) {
       clearTimeout(cloudFlushTimer);
+      const baseDelay = typeof customDelayMs === 'number'
+        ? customDelayMs
+        : (CLOUD_FLUSH_MS + Math.floor(Math.random() * 650));
       cloudFlushTimer = setTimeout(() => {
         flushCloudQueue();
-      }, CLOUD_FLUSH_MS);
+      }, baseDelay);
     }
 
     async function flushCloudQueue() {
       if (!cloudEnabled || !cloudUrl || isCloudPushing) return;
       if (persistentEventQueue.length === 0) return;
+      if (navigator.onLine === false) {
+        setCloudPill('error', `Offline (${persistentEventQueue.length} en cola)`);
+        scheduleCloudFlush(4500);
+        return;
+      }
 
       isCloudPushing = true;
       setCloudPill('syncing', `Subiendo (${persistentEventQueue.length})...`);
 
-      const batch = persistentEventQueue.slice(0, 100);
+      const batch = persistentEventQueue.slice(0, 80);
 
       try {
         const resp = await fetch(cloudUrl, {
@@ -4455,35 +5170,43 @@
         });
         const res = await resp.json();
         if (res && res.ok) {
-          // Vaciar de localStorage ÚNICAMENTE los eventos confirmados por ackIds
+          cloudRetryAttempt = 0;
           const ackSet = new Set(Array.isArray(res.ackIds) ? res.ackIds : []);
-          const sentIds = new Set(batch.map(ev => ev.id_evento));
+          const sentIds = new Set(batch.map(ev => ev.uuid || ev.id_evento));
           let changedQueue = false;
 
           persistentEventQueue = persistentEventQueue.filter(ev => {
-            if (!ev || !ev.id_evento) { changedQueue = true; return false; }
-            if (ackSet.has(ev.id_evento)) { changedQueue = true; return false; }
-            if (sentIds.has(ev.id_evento)) {
+            const evId = ev ? (ev.uuid || ev.id_evento) : '';
+            if (!ev || !evId) { changedQueue = true; return false; }
+            if (ackSet.has(evId)) { changedQueue = true; return false; }
+            if (sentIds.has(evId)) {
               ev._okRetries = (Number(ev._okRetries) || 0) + 1;
-              if (ev._okRetries >= 4) { changedQueue = true; return false; }
+              if (ev._okRetries >= 6) { changedQueue = true; return false; }
             }
             return true;
           });
 
-          if (changedQueue) {
-            saveEventQueueToLocalStorage();
-          }
+          if (changedQueue) saveEventQueueToLocalStorage();
           const now = new Date();
           const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
           setCloudPill('ok', `Nube OK ${ts}`);
+        } else if (res && res.busy) {
+          cloudRetryAttempt = Math.min(cloudRetryAttempt + 1, 5);
+          const backoff = Math.min(12000, (Number(res.retry_after_ms) || 1800) * cloudRetryAttempt + Math.floor(Math.random() * 1400));
+          setCloudPill('syncing', `Cola servidor (${persistentEventQueue.length})...`);
+          scheduleCloudFlush(backoff);
         } else {
+          cloudRetryAttempt = Math.min(cloudRetryAttempt + 1, 5);
           setCloudPill('syncing', 'Reintentando cola...');
+          scheduleCloudFlush(2500 * cloudRetryAttempt);
         }
       } catch (err) {
-        setCloudPill('error', 'Offline (Cola local segura)');
+        cloudRetryAttempt = Math.min(cloudRetryAttempt + 1, 5);
+        setCloudPill('error', `Offline (${persistentEventQueue.length} seguros)`);
+        scheduleCloudFlush(Math.min(15000, 3000 * cloudRetryAttempt));
       } finally {
         isCloudPushing = false;
-        if (persistentEventQueue.length > 0) {
+        if (persistentEventQueue.length > 0 && !cloudFlushTimer) {
           scheduleCloudFlush();
         }
       }
@@ -4507,7 +5230,10 @@
 
       isCloudPulling = true;
       try {
-        const resp = await fetch(`${cloudUrl}?t=${Date.now()}`, {
+        const isolatedSheetParam = (!sessionState.isCoordinator && sessionState.active)
+          ? `&hoja_conteo=${encodeURIComponent(getActiveSheetName())}`
+          : '';
+        const resp = await fetch(`${cloudUrl}?t=${Date.now()}${isolatedSheetParam}`, {
           method: 'GET',
           cache: 'no-store'
         });
@@ -4533,7 +5259,7 @@
           }
 
           if (Array.isArray(data.items) && !isCloudPushing) {
-            mergeRemoteItemsIntoAllGroups(data.items);
+            mergeRemoteItemsIntoAllGroups(data.items, data.isolated_sheet || '');
           }
 
           if (Array.isArray(data.conteo3_items)) {
@@ -4602,7 +5328,7 @@
       }
     }
 
-    function mergeRemoteItemsIntoAllGroups(remoteItems) {
+    function mergeRemoteItemsIntoAllGroups(remoteItems, isolatedSheet = '') {
       const pendingDeltas = computePendingLocalDeltasMap();
       const activeEl = document.activeElement;
       const isEditingCell = Boolean(activeEl && activeEl.classList && activeEl.classList.contains('cell-input'));
@@ -4617,7 +5343,8 @@
         groupedRemote[sName].push(it);
       }
 
-      for (const sName of ALL_GROUP_SHEETS) {
+      const sheetsToMerge = (isolatedSheet && ALL_GROUP_SHEETS.includes(isolatedSheet)) ? [isolatedSheet] : ALL_GROUP_SHEETS;
+      for (const sName of sheetsToMerge) {
         const localList = state.sheets[sName] || [];
         const remoteList = groupedRemote[sName] || [];
         const remoteKeys = new Set();
@@ -5595,22 +6322,299 @@
       }
     }
 
+    /* =========================================================================
+       SESIÓN FIJADA POR CONTADOR (CONTEO 1 Y 2) + SALIDA CONTROLADA + COORDINADOR
+       ========================================================================= */
+    let sessionState = {
+      active: false,
+      name: '',
+      group: 1,
+      conteo: 1,
+      isCoordinator: false
+    };
+
+    function persistSessionState() {
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionState));
+      } catch (e) {}
+      idbWriteOfflineQueue(undefined, sessionState);
+    }
+
+    async function initSessionLockState() {
+      let restored = null;
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (raw) restored = JSON.parse(raw);
+      } catch (e) {}
+      if (!restored || !restored.active) {
+        try {
+          const fromIdb = await idbReadOfflineKey('session');
+          if (fromIdb && fromIdb.active) restored = fromIdb;
+        } catch (e) {}
+      }
+
+      if (restored && restored.active && restored.name) {
+        sessionState = {
+          active: true,
+          name: String(restored.name).trim(),
+          group: (Number(restored.group) >= 1 && Number(restored.group) <= 4) ? Number(restored.group) : 1,
+          conteo: Number(restored.conteo) === 2 ? 2 : 1,
+          isCoordinator: Boolean(restored.isCoordinator)
+        };
+        state.userName = sessionState.name;
+        state.activeGroup = sessionState.group;
+        state.activeConteo = sessionState.conteo;
+      } else {
+        sessionState.active = false;
+        sessionState.isCoordinator = false;
+      }
+    }
+
+    function selectGateConteo(cNum) {
+      const val = Number(cNum) === 2 ? 2 : 1;
+      const hidden = document.getElementById('gateCounterConteo');
+      if (hidden) hidden.value = String(val);
+      document.getElementById('gateBtnC1')?.classList.toggle('selected-c1', val === 1);
+      document.getElementById('gateBtnC2')?.classList.toggle('selected-c2', val === 2);
+    }
+
+    function startCounterSession() {
+      const nameVal = (document.getElementById('gateCounterName')?.value || '').trim();
+      const groupVal = Number(document.getElementById('gateCounterGroup')?.value) || 1;
+      const conteoVal = Number(document.getElementById('gateCounterConteo')?.value) === 2 ? 2 : 1;
+
+      if (nameVal.length < 2) {
+        toast('Ingresa tu nombre completo para iniciar el conteo.', 'warn');
+        document.getElementById('gateCounterName')?.focus();
+        return;
+      }
+
+      sessionState = {
+        active: true,
+        name: nameVal,
+        group: groupVal,
+        conteo: conteoVal,
+        isCoordinator: false
+      };
+
+      state.userName = nameVal;
+      state.activeGroup = groupVal;
+      state.activeConteo = conteoVal;
+      const cfgUser = document.getElementById('cfgUserName');
+      if (cfgUser) cfgUser.value = nameVal;
+
+      persistSessionState();
+      saveStateNow();
+      applySessionRoleUI();
+      updateGroupSelectorVisuals();
+      switchTab('tab-toma');
+      renderActiveSheetTable();
+      if (cloudEnabled && cloudUrl) pullFromGoogleSheets(true);
+      toast(`Sesión fijada: ${nameVal} • Grupo ${groupVal} • Conteo ${conteoVal}`, 'success');
+      setTimeout(() => focusScannerInput(false), 100);
+    }
+
+    function applySessionRoleUI() {
+      const gate = document.getElementById('sessionGateOverlay');
+      if (gate) gate.classList.toggle('open', !sessionState.active);
+
+      document.body.classList.toggle('role-coordinator', Boolean(sessionState.isCoordinator));
+      document.body.classList.toggle('role-counter', !sessionState.isCoordinator);
+
+      const sheetName = getActiveSheetName();
+      const chipUser = document.getElementById('sessionChipUser');
+      const chipGroup = document.getElementById('sessionChipGroup');
+      const chipConteo = document.getElementById('sessionChipConteo');
+
+      if (chipUser) chipUser.textContent = `👤 ${sessionState.name || 'Sin sesión'}`;
+      if (chipGroup) chipGroup.textContent = `👥 Grupo ${state.activeGroup}`;
+      if (chipConteo) {
+        chipConteo.textContent = `🔁 Conteo ${state.activeConteo} (${sheetName})`;
+        chipConteo.classList.toggle('chip-c1', state.activeConteo === 1);
+        chipConteo.classList.toggle('chip-c2', state.activeConteo === 2);
+      }
+
+      if (!sessionState.isCoordinator) {
+        const activeTab = document.querySelector('.tab-panel.active')?.id;
+        if (activeTab && activeTab !== 'tab-toma') {
+          switchTab('tab-toma');
+        }
+      }
+      updateLocalQueueBadge();
+    }
+
+    function openCoordinatorAuthModal() {
+      const inp = document.getElementById('coordMasterKeyInput');
+      const err = document.getElementById('coordAuthError');
+      if (inp) inp.value = '';
+      if (err) { err.style.display = 'none'; err.textContent = ''; }
+      document.getElementById('coordAuthModal')?.classList.add('open');
+      setTimeout(() => inp?.focus(), 60);
+    }
+
+    async function submitCoordinatorAuth() {
+      const inp = document.getElementById('coordMasterKeyInput');
+      const err = document.getElementById('coordAuthError');
+      const btn = document.getElementById('btnSubmitCoordAuth');
+      const key = (inp?.value || '').trim();
+      if (!key) {
+        if (err) { err.textContent = 'Ingresa la clave maestra.'; err.style.display = 'block'; }
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Verificando...'; }
+      let valid = false;
+
+      if (cloudEnabled && cloudUrl && navigator.onLine !== false) {
+        try {
+          const resp = await fetch(cloudUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'verify_master_key', key })
+          });
+          const res = await resp.json();
+          if (res && res.ok) valid = Boolean(res.valid);
+        } catch (e) {
+          valid = (key === LOCAL_FALLBACK_MASTER_KEY);
+        }
+      } else {
+        valid = (key === LOCAL_FALLBACK_MASTER_KEY);
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = '🔓 Desbloquear Panel'; }
+
+      if (!valid) {
+        if (err) { err.textContent = '❌ Clave maestra incorrecta.'; err.style.display = 'block'; }
+        playScanBeep('provisional');
+        return;
+      }
+
+      sessionState.active = true;
+      sessionState.isCoordinator = true;
+      if (!sessionState.name) {
+        sessionState.name = 'Coordinador';
+        state.userName = 'Coordinador';
+      }
+      persistSessionState();
+      closeModal('coordAuthModal');
+      applySessionRoleUI();
+      if (cloudEnabled && cloudUrl) pullFromGoogleSheets(true);
+      toast('🛡️ Panel de Coordinador desbloqueado.', 'success');
+    }
+
+    function lockCoordinatorPanel() {
+      sessionState.isCoordinator = false;
+      persistSessionState();
+      applySessionRoleUI();
+      switchTab('tab-toma');
+      toast('🔒 Panel de Coordinador oculto.', 'info');
+    }
+
+    async function requestControlledLogout() {
+      const totalPending = persistentEventQueue.length + persistentC3Queue.size;
+      const modal = document.getElementById('controlledLogoutModal');
+      const title = document.getElementById('logoutModalTitle');
+      const sub = document.getElementById('logoutModalSubtitle');
+      const body = document.getElementById('logoutModalBody');
+      const actions = document.getElementById('logoutModalActions');
+
+      if (totalPending > 0 && cloudEnabled && cloudUrl && navigator.onLine !== false) {
+        toast(`Subiendo ${totalPending} registro(s) pendiente(s) antes de salir...`, 'info');
+        await flushCloudQueue();
+        await flushPendingConteo3Queue(false);
+      }
+
+      const remaining = persistentEventQueue.length + persistentC3Queue.size;
+      if (remaining > 0) {
+        if (title) title.textContent = '⛔ Salida Bloqueada — Pendientes por Subir';
+        if (sub) sub.textContent = 'No puedes cerrar sesión hasta que todos los conteos se confirmen en el servidor.';
+        if (body) {
+          body.innerHTML = `<div class="alert alert-danger" style="margin-bottom:0;">
+            <div>Quedan <strong>${remaining} envío(s) pendiente(s)</strong> en la cola offline de este equipo. Conéctate a internet y pulsa <strong>Reintentar Subida</strong> para asegurar cero pérdida de datos.</div>
+          </div>`;
+        }
+        if (actions) {
+          actions.innerHTML = `
+            <button type="button" class="btn" onclick="closeModal('controlledLogoutModal')">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="retrySyncFromLogoutModal()">🔄 Reintentar Subida (${remaining})</button>
+          `;
+        }
+        modal?.classList.add('open');
+        playScanBeep('provisional');
+        return;
+      }
+
+      if (title) title.textContent = '✅ Cero Pendientes — Cerrar Sesión';
+      if (sub) sub.textContent = 'Todos los conteos fueron confirmados en el servidor (0 pendientes).';
+      if (body) {
+        body.innerHTML = `<div>¿Deseas cerrar la sesión actual de <strong>${escapeHtml(sessionState.name || state.userName)}</strong> (<strong>Grupo ${state.activeGroup} • Conteo ${state.activeConteo}</strong>) para ingresar otro contador o cambiar de ronda?</div>`;
+      }
+      if (actions) {
+        actions.innerHTML = `
+          <button type="button" class="btn" onclick="closeModal('controlledLogoutModal')">Cancelar</button>
+          <button type="button" class="btn btn-danger" onclick="confirmControlledLogout()">🚪 Confirmar Salida</button>
+        `;
+      }
+      modal?.classList.add('open');
+    }
+
+    async function retrySyncFromLogoutModal() {
+      await flushCloudQueue();
+      await flushPendingConteo3Queue(false);
+      requestControlledLogout();
+    }
+
+    function confirmControlledLogout() {
+      if ((persistentEventQueue.length + persistentC3Queue.size) > 0) {
+        requestControlledLogout();
+        return;
+      }
+      closeModal('controlledLogoutModal');
+      stopVoiceDictationMain();
+      sessionState = { active: false, name: '', group: 1, conteo: 1, isCoordinator: false };
+      persistSessionState();
+      clearScannerBox();
+      clearSweepSearchBox();
+      const gName = document.getElementById('gateCounterName');
+      if (gName) gName.value = '';
+      selectGateConteo(1);
+      applySessionRoleUI();
+      toast('Sesión cerrada con 0 pendientes.', 'success');
+    }
+
     document.addEventListener('click', (e) => {
       const scInput = document.getElementById('scannerInputMain');
       const scDrop = document.getElementById('scannerDropMain');
       if (scDrop && scInput && !scDrop.contains(e.target) && e.target !== scInput) {
         scDrop.classList.remove('open');
       }
+      const swInput = document.getElementById('filterTextActive');
+      const swDrop = document.getElementById('sweepDropMain');
+      if (swDrop && swInput && !swDrop.contains(e.target) && e.target !== swInput) {
+        swDrop.classList.remove('open');
+      }
     });
 
     setInterval(() => {
-      const jitter = Math.floor(Math.random() * 400);
+      const jitter = Math.floor(Math.random() * 2200);
       setTimeout(() => pullFromGoogleSheets(false), jitter);
-    }, CLOUD_POLL_MS);
+    }, CLOUD_POLL_MS + 1500);
+
+    window.addEventListener('online', () => {
+      toast('📶 Conexión recuperada. Sincronizando cola offline...', 'info');
+      flushCloudQueue();
+      flushPendingConteo3Queue(false);
+      pullFromGoogleSheets(true);
+    });
+
+    window.addEventListener('offline', () => {
+      setCloudPill('error', `Offline (${persistentEventQueue.length} seguros)`);
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && cloudEnabled) {
         flushCloudQueue();
+        flushPendingConteo3Queue(false);
         pullFromGoogleSheets(true);
       }
     });
@@ -5619,6 +6623,7 @@
     loadState().then(() => {
       if (cloudEnabled && cloudUrl) {
         if (persistentEventQueue.length > 0) flushCloudQueue();
+        if (persistentC3Queue.size > 0) flushPendingConteo3Queue(false);
         pullFromGoogleSheets(true);
       } else if (!cloudUrl) {
         setCloudPill('syncing', 'Nube Garibaldi: Configurar URL');
@@ -5628,7 +6633,7 @@
     });
   </script>
 
-  <!-- ESCÁNER CON CÁMARA DE TELÉFONO -->
+  <!-- ESCÁNER DE CÓDIGO DE BARRAS CON CÁMARA DE TELÉFONO (SIN OCR) -->
   <script>
     (function() {
       let camStream = null;
@@ -5637,9 +6642,6 @@
       let camZxingReader = null;
       let camDetecting = false;
       let camOpenSeq = 0;
-      let camMode = 'barcode'; // 'barcode' | 'ocr'
-      let ocrWorker = null;
-      let ocrBusy = false;
 
       function setCamStatus(msg, isErr) {
         const el = document.getElementById('phoneCameraStatus');
@@ -5663,20 +6665,14 @@
         camOpenSeq++;
         stopScanLoopOnly();
         if (camStream) {
-          try {
-            camStream.getTracks().forEach(t => {
-              try { t.stop(); } catch (e) {}
-            });
-          } catch (e) {}
+          try { camStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); } catch (e) {}
           camStream = null;
         }
         const vid = document.getElementById('phoneCameraVideo');
         if (vid) {
           try {
             if (vid.srcObject && typeof vid.srcObject.getTracks === 'function') {
-              vid.srcObject.getTracks().forEach(t => {
-                try { t.stop(); } catch (e) {}
-              });
+              vid.srcObject.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
             }
           } catch (e) {}
           try { vid.pause(); } catch (e) {}
@@ -5718,272 +6714,7 @@
         });
       }
 
-      function loadTesseractLibrary() {
-        return new Promise((resolve) => {
-          if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') return resolve(true);
-          const existing = document.getElementById('tesseract-ocr-script');
-          if (existing) {
-            existing.addEventListener('load', () => resolve(Boolean(window.Tesseract)));
-            existing.addEventListener('error', () => resolve(false));
-            return;
-          }
-          const s = document.createElement('script');
-          s.id = 'tesseract-ocr-script';
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.async = true;
-          s.onload = () => resolve(Boolean(window.Tesseract));
-          s.onerror = () => resolve(false);
-          document.head.appendChild(s);
-        });
-      }
-
-      function normalizeOcrText(raw) {
-        return String(raw || '')
-          .normalize('NFD')
-          .replace(/[̀-ͯ]/g, '')
-          .toUpperCase()
-          .replace(/[^A-Z0-9\s]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      const OCR_STOPWORDS = new Set([
-        'DE', 'LA', 'EL', 'LOS', 'LAS', 'UN', 'UNA', 'CON', 'SIN', 'POR', 'PARA',
-        'NETO', 'CONT', 'CONTENIDO', 'PESO', 'PRODUCTO', 'HECHO', 'VENEZUELA',
-        'INGREDIENTES', 'LOTE', 'VENCE', 'EXP', 'FAB', 'CPE', 'RIF', 'MARCA'
-      ]);
-
-      function findBestCatalogMatchesForText(rawText) {
-        const clean = normalizeOcrText(rawText);
-        if (!clean) return [];
-        const rawTokens = clean.split(' ').filter(t => t.length >= 2 && !OCR_STOPWORDS.has(t));
-        const tokens = rawTokens.length > 0 ? rawTokens : clean.split(' ').filter(t => t.length >= 2);
-        if (tokens.length === 0) return [];
-
-        const candidates = [];
-        const seen = new Set();
-
-        const evaluateItem = (item, inActive) => {
-          const st = normCode(item.stellar);
-          const bc = normCode(item.barcode) || '-';
-          const key = st || bc || item.product;
-          if (!key || seen.has(key)) return;
-          seen.add(key);
-
-          const prodNorm = normalizeOcrText(item.product);
-          if (!prodNorm) return;
-          const prodWords = prodNorm.split(' ');
-
-          let score = 0;
-          let matchedTokens = 0;
-
-          if (clean.length >= 4 && prodNorm.includes(clean)) {
-            score += 45;
-          }
-
-          for (const tok of tokens) {
-            if (prodWords.includes(tok)) {
-              score += 18 + Math.min(tok.length, 8);
-              matchedTokens++;
-            } else if (tok.length >= 3 && prodNorm.includes(tok)) {
-              score += 11 + Math.min(tok.length, 6);
-              matchedTokens++;
-            }
-          }
-
-          if (matchedTokens > 0) {
-            if (matchedTokens === tokens.length && tokens.length >= 2) score += 15;
-            if (inActive) score += 4;
-            const totQty = inActive
-              ? +(numVal(item.almacen) + numVal(item.bodega) + numVal(item.piso) + numVal(item.merma)).toFixed(4)
-              : null;
-            candidates.push({
-              stellar: st,
-              barcode: bc,
-              product: item.product || '',
-              dept: item.dept || '',
-              inActive,
-              totQty,
-              score
-            });
-          }
-        };
-
-        const activeList = getActiveSheetList();
-        for (let i = 0; i < activeList.length; i++) evaluateItem(activeList[i], true);
-        for (let i = 0; i < state.data.length; i++) evaluateItem(state.data[i], false);
-
-        candidates.sort((a, b) => b.score - a.score);
-        return candidates.slice(0, 10);
-      }
-
-      function renderOcrCandidateMatches(queryText) {
-        const panel = document.getElementById('camOcrResultsPanel');
-        const listEl = document.getElementById('camOcrMatchesList');
-        if (!panel || !listEl) return;
-
-        panel.style.display = 'block';
-        const matches = findBestCatalogMatchesForText(queryText);
-
-        if (matches.length === 0) {
-          listEl.innerHTML = `<div style="font-size:11.5px; color:var(--warning); padding:6px;">
-            Sin coincidencia exacta en DATA_MAESTRO. Edita el texto arriba o pulsa 🔎 para buscarlo manualmente.
-          </div>`;
-          return;
-        }
-
-        listEl.innerHTML = matches.map(m => {
-          const stText = escapeHtml(m.stellar || 'S/C');
-          const bcText = (m.barcode && m.barcode !== '-') ? escapeHtml(m.barcode) : '';
-          const deptText = m.dept ? escapeHtml(m.dept) : '';
-          const statusBadge = m.inActive
-            ? `<span class="badge badge-ok" style="margin-left:auto;">G${state.activeGroup} C${state.activeConteo}: ${fmtNum(m.totQty)}</span>`
-            : `<span class="badge badge-info" style="margin-left:auto;">DATA</span>`;
-          return `
-            <button type="button" class="ocr-match-card"
-              onclick="selectOcrCatalogCandidate('${escapeJsAttr(m.stellar)}', '${escapeJsAttr(m.barcode)}')">
-              <div class="ocr-match-title">${escapeHtml(m.product)}</div>
-              <div class="ocr-match-meta">
-                <span class="code-pill-stellar">Stellar: ${stText}</span>
-                ${bcText ? `<span class="code-pill-barra">Barra: ${bcText}</span>` : ''}
-                ${deptText ? `<span class="code-pill-dept">• ${deptText}</span>` : ''}
-                ${statusBadge}
-              </div>
-            </button>
-          `;
-        }).join('');
-      }
-
-      window.refreshOcrMatchesFromInput = function() {
-        const val = document.getElementById('camOcrDetectedInput')?.value || '';
-        renderOcrCandidateMatches(val);
-      };
-
-      window.selectOcrCatalogCandidate = function(stellar, barcode) {
-        const code = normCode(stellar) || normCode(barcode);
-        if (!code) return;
-        stopCamera();
-        document.getElementById('phoneCameraModal')?.classList.remove('open');
-        processScannerSubmit(code);
-      };
-
-      window.sendOcrTextToMainSearch = function() {
-        const val = (document.getElementById('camOcrDetectedInput')?.value || '').trim();
-        stopCamera();
-        document.getElementById('phoneCameraModal')?.classList.remove('open');
-        const mainInp = document.getElementById('scannerInputMain');
-        if (mainInp) {
-          mainInp.value = val;
-          mainInp.focus();
-          onScannerLiveInput();
-        }
-      };
-
-      window.captureAndReadProductNameOCR = async function() {
-        if (ocrBusy) return;
-        const videoEl = document.getElementById('phoneCameraVideo');
-        const btn = document.getElementById('btnCaptureOcrName');
-        if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
-          setCamStatus('Espera a que la cámara enfoque antes de capturar.', true);
-          return;
-        }
-
-        ocrBusy = true;
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = '⏳ Leyendo texto del producto...';
-        }
-        setCamStatus('Analizando letras de la imagen (OCR)...');
-
-        try {
-          const libOk = await loadTesseractLibrary();
-          if (!libOk || !window.Tesseract) {
-            setCamStatus('No se pudo cargar el motor OCR. Verifica tu conexión a internet.', true);
-            return;
-          }
-
-          if (!ocrWorker) {
-            setCamStatus('Cargando diccionario español (solo la primera vez)...');
-            ocrWorker = await window.Tesseract.createWorker('spa');
-          }
-
-          // Recortar zona central del encuadre (86% ancho x 46% alto) y mejorar contraste
-          const vw = videoEl.videoWidth;
-          const vh = videoEl.videoHeight;
-          const cropW = Math.max(120, Math.floor(vw * 0.86));
-          const cropH = Math.max(80, Math.floor(vh * 0.46));
-          const cropX = Math.floor((vw - cropW) / 2);
-          const cropY = Math.floor((vh - cropH) / 2);
-
-          const canvas = document.createElement('canvas');
-          const scale = cropW < 720 ? 1.5 : 1;
-          canvas.width = Math.floor(cropW * scale);
-          canvas.height = Math.floor(cropH * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.filter = 'grayscale(100%) contrast(145%)';
-          ctx.drawImage(videoEl, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-          setCamStatus('Reconociendo nombre del producto...');
-          const result = await ocrWorker.recognize(canvas);
-          const rawText = (result?.data?.text || '').replace(/\s+/g, ' ').trim();
-          const cleanedDisplay = normalizeOcrText(rawText);
-
-          const detectedInp = document.getElementById('camOcrDetectedInput');
-          if (detectedInp) detectedInp.value = cleanedDisplay || rawText;
-
-          if (!cleanedDisplay) {
-            setCamStatus('No se detectó texto claro. Acerca más la etiqueta o mejora la luz.', true);
-            renderOcrCandidateMatches('');
-          } else {
-            setCamStatus(`Texto detectado: "${cleanedDisplay}" — Selecciona el producto abajo:`);
-            renderOcrCandidateMatches(cleanedDisplay);
-          }
-        } catch (err) {
-          setCamStatus('Error al leer texto con OCR. Intenta nuevamente.', true);
-        } finally {
-          ocrBusy = false;
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = '📸 Capturar y Buscar Nombre';
-          }
-        }
-      };
-
-      function updateCameraModeUI() {
-        const bBar = document.getElementById('camModeBarcodeBtn');
-        const bOcr = document.getElementById('camModeOcrBtn');
-        const guide = document.getElementById('camOcrGuideOverlay');
-        const ocrBox = document.getElementById('camOcrControlsBox');
-        const titleEl = document.getElementById('phoneCameraTitle');
-        const videoWrap = document.getElementById('phoneCameraVideoWrap');
-
-        if (bBar) bBar.classList.toggle('btn-primary', camMode === 'barcode');
-        if (bOcr) bOcr.classList.toggle('btn-primary', camMode === 'ocr');
-        if (guide) guide.style.display = camMode === 'ocr' ? 'flex' : 'none';
-        if (ocrBox) ocrBox.style.display = camMode === 'ocr' ? 'block' : 'none';
-        if (videoWrap) videoWrap.classList.toggle('ocr-compact-video', camMode === 'ocr');
-        if (titleEl) {
-          titleEl.textContent = camMode === 'ocr'
-            ? `🔤 Leer Nombre (OCR) — ${getActiveSheetName()}`
-            : `📷 Código de Barras — ${getActiveSheetName()}`;
-        }
-      }
-
-      window.setPhoneCameraMode = function(mode) {
-        camMode = mode === 'ocr' ? 'ocr' : 'barcode';
-        updateCameraModeUI();
-        const videoEl = document.getElementById('phoneCameraVideo');
-        if (camMode === 'barcode') {
-          setCamStatus(`Escaneando código de barras para ${getActiveSheetName()}...`);
-          if (videoEl && camStream) startScanLoop(videoEl);
-        } else {
-          stopScanLoopOnly();
-          setCamStatus('Apunta al nombre del producto y pulsa "Capturar y Buscar Nombre".');
-        }
-      };
-
       async function startScanLoop(videoEl) {
-        if (camMode !== 'barcode') return;
         camDetecting = true;
         if ('BarcodeDetector' in window) {
           try {
@@ -5991,7 +6722,7 @@
               formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'codabar', 'itf', 'qr_code', 'data_matrix']
             });
             const step = async () => {
-              if (!camDetecting || camMode !== 'barcode') return;
+              if (!camDetecting) return;
               if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
                 try {
                   const res = await detector.detect(videoEl);
@@ -6009,11 +6740,11 @@
         }
 
         const ok = await loadZxingFallback();
-        if (ok && window.ZXing && window.ZXing.BrowserMultiFormatReader && camMode === 'barcode') {
+        if (ok && window.ZXing && window.ZXing.BrowserMultiFormatReader) {
           try {
             if (!camZxingReader) camZxingReader = new window.ZXing.BrowserMultiFormatReader();
             await camZxingReader.decodeFromVideoElementContinuously(videoEl, (result) => {
-              if (!camDetecting || camMode !== 'barcode') return;
+              if (!camDetecting) return;
               if (result && result.getText()) handleScannedCameraBarcode(result.getText());
             });
             return;
@@ -6036,7 +6767,6 @@
             video: { facingMode: { ideal: camFacingMode } },
             audio: false
           });
-          // Si el usuario cerró el modal mientras la cámara iniciaba, liberar tracks inmediatamente
           if (seq !== camOpenSeq || !document.getElementById('phoneCameraModal')?.classList.contains('open')) {
             stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
             return;
@@ -6046,12 +6776,10 @@
             videoEl.srcObject = camStream;
             await videoEl.play().catch(() => {});
           }
-          if (camMode === 'barcode') {
-            setCamStatus(`Escaneando código de barras para ${getActiveSheetName()}...`);
-            startScanLoop(videoEl);
-          } else {
-            setCamStatus('Apunta al nombre del producto y pulsa "Capturar y Buscar Nombre".');
-          }
+          const titleEl = document.getElementById('phoneCameraTitle');
+          if (titleEl) titleEl.textContent = `📷 Código de Barras — ${getActiveSheetName()}`;
+          setCamStatus(`Escaneando código de barras para ${getActiveSheetName()}...`);
+          startScanLoop(videoEl);
         } catch (err) {
           setCamStatus('No se pudo abrir la cámara. Verifica permisos en el navegador.', true);
         }
@@ -6070,11 +6798,7 @@
       };
 
       window.togglePhoneCameraScanner = function() {
-        getAudioContext(); // Desbloquea audio en móviles con gesto del usuario
-        camMode = 'barcode';
-        const ocrPanel = document.getElementById('camOcrResultsPanel');
-        if (ocrPanel) ocrPanel.style.display = 'none';
-        updateCameraModeUI();
+        getAudioContext();
         document.getElementById('phoneCameraModal')?.classList.add('open');
         startCamera();
       };
