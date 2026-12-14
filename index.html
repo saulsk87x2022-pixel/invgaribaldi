@@ -1360,7 +1360,7 @@
         <option value="almacen">🏭 Fase 1: Almacén</option>
         <option value="bodega">📦 Fase 2: Bodega</option>
         <option value="piso_venta">🛒 Fase 3: Piso de Vta.</option>
-        <option value="libre">🔓 Fase Libre (Manual)</option>
+        <option value="libre" selected>🔓 Fase Libre (Manual)</option>
       </select>
 
       <input id="cfgSweepName" class="topbar-input coord-only" type="text" value="GARIBALDI" placeholder="Nombre Inventario (Ej: GARIBALDI)" title="Nombre para el archivo INV ... .txt" style="width: 175px;" />
@@ -1563,7 +1563,7 @@
                   <option value="piso">📍 Piso de Vta.</option>
                   <option value="merma">🗑️ Merma</option>
                 </select>
-                <span id="scanLocLockBadge" class="badge badge-info" title="Controlado por la Fase Global superior">🔒 Fase</span>
+                <span id="scanLocLockBadge" class="badge badge-ok" title="Ubicación habilitada para todos los grupos">🔓 Libre</span>
               </div>
 
               <button class="btn btn-primary" onclick="processScannerSubmit()">Ir</button>
@@ -2194,7 +2194,7 @@
     let state = {
       sweepName: 'GARIBALDI',
       userName: 'Analista de Inventario',
-      globalPhase: 'almacen', // 'almacen' | 'bodega' | 'piso_venta' | 'libre'
+      globalPhase: 'libre', // 'almacen' | 'bodega' | 'piso_venta' | 'libre'
       activeGroup: 1,       // 1..4
       activeConteo: 1,      // 1..2
       scanAutoPlusOne: false,
@@ -2685,7 +2685,7 @@
       document.getElementById('cfgUserName').value = (sessionState.active && sessionState.name) ? sessionState.name : (state.userName || 'Analista de Inventario');
       if (state.dark) document.body.classList.add('dark');
 
-      const initialPhase = state.globalPhase || document.getElementById('cfgGlobalPhase')?.value || 'almacen';
+      const initialPhase = state.globalPhase || 'libre';
       applyGlobalPhaseToLocation(initialPhase, false);
 
       state.scanAutoPlusOne = false;
@@ -2735,6 +2735,17 @@
       return dataMapByBarcode.get(c)
         || (cNoZero ? dataMapByBarcode.get(cNoZero) : null)
         || dataMapByStellar.get(cPad6)
+        || dataMapByStellar.get(c)
+        || (cNoZero ? dataMapByStellar.get(cNoZero) : null)
+        || null;
+    }
+
+    function lookupMasterByStellar(stellarCode) {
+      const c = normCode(stellarCode);
+      if (!c) return null;
+      const cPad6 = padStellar6(c);
+      const cNoZero = c.replace(/^0+/, '');
+      return dataMapByStellar.get(cPad6)
         || dataMapByStellar.get(c)
         || (cNoZero ? dataMapByStellar.get(cNoZero) : null)
         || null;
@@ -3541,8 +3552,9 @@
             <td class="mono">${escapeHtml(r.barcode || '-')}</td>
             <td style="font-weight:600; min-width:210px;">${escapeHtml(r.product)}</td>
             <td>
-              <input class="cell-input cell-code" type="text" value="${escapeHtml(r.stellar || '')}"
+              <input id="st-${r.id}" class="cell-input cell-code" type="text" value="${escapeHtml(r.stellar || '')}"
                 placeholder="Stellar"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); }"
                 onchange="onRowStellarEdit('${r.id}', this.value)" />
             </td>
             <td>${escapeHtml(r.dept || '-')}</td>
@@ -3725,8 +3737,12 @@
       const oldSt = padStellar6(row.stellar);
       const oldBc = row.barcode;
       const stInput = padStellar6(newValRaw);
-      const master = lookupMaster(stInput);
+      if (!stInput) return;
+
+      // Búsqueda estricta por Codigo_Stellar (nunca por código de barra)
+      const master = lookupMasterByStellar(stInput);
       const finalSt = master ? padStellar6(master.stellar) : stInput;
+      const targetLoc = document.getElementById('scanTargetLocMain')?.value || 'almacen';
 
       // Verificar si ya existe otra fila con ese mismo Codigo_Stellar en la hoja actual
       const dupRow = finalSt ? list.find(r => r.id !== rowId && padStellar6(r.stellar) === finalSt) : null;
@@ -3735,6 +3751,7 @@
         dupRow.bodega = round4(numVal(dupRow.bodega) + numVal(row.bodega));
         dupRow.piso = round4(numVal(dupRow.piso) + numVal(row.piso));
         dupRow.merma = round4(numVal(dupRow.merma) + numVal(row.merma));
+        dupRow._localTouchedAt = Date.now();
         if (master) {
           dupRow.barcode = master.barcode || dupRow.barcode || '-';
           dupRow.product = master.product || dupRow.product;
@@ -3746,17 +3763,19 @@
         state.sheets[sheetName] = list.filter(r => r.id !== rowId);
         activeHighlightedRowId = dupRow.id;
 
-        removeSkuFromLocalQueue(sheetName, oldSt, oldBc);
-        registerLocalTombstone(sheetName, oldSt, oldBc, Date.now());
-        sendImmediateCloudAction({
-          action: 'delete_row',
-          hoja_conteo: sheetName,
-          codigo_stellar: oldSt,
-          codigo_barra: normCloudBarcode(oldBc) || '-',
-          producto: row.product || '',
-          deleted_at: Date.now(),
-          equipo: `${deviceTag} (${state.userName})`
-        });
+        if (oldSt || normCloudBarcode(oldBc)) {
+          removeSkuFromLocalQueue(sheetName, oldSt, oldBc);
+          registerLocalTombstone(sheetName, oldSt, oldBc, Date.now());
+          sendImmediateCloudAction({
+            action: 'delete_row',
+            hoja_conteo: sheetName,
+            codigo_stellar: oldSt,
+            codigo_barra: normCloudBarcode(oldBc) || '-',
+            producto: row.product || '',
+            deleted_at: Date.now(),
+            equipo: `${deviceTag} (${state.userName})`
+          });
+        }
 
         enqueueAntiDuplicateEvent({
           hoja_conteo: sheetName,
@@ -3784,23 +3803,27 @@
         toast(`🔗 Codigo_Stellar ${finalSt} ya existía: cantidades fusionadas sin duplicar SKU.`, 'info');
         saveStateNow();
         renderActiveSheetTable();
+        requestAnimationFrame(() => {
+          document.getElementById(`qty-${dupRow.id}-${targetLoc}`)?.focus();
+        });
         return;
       }
 
       row.stellar = finalSt;
+      row._localTouchedAt = Date.now();
       if (master) {
-        row.barcode = master.barcode || row.barcode || '-';
-        row.product = master.product || row.product;
-        row.dept = master.dept || row.dept;
-        row.group = master.group || row.group;
-        row.subgroup = master.subgroup || row.subgroup;
+        row.barcode = master.barcode || '-';
+        row.product = master.product || '';
+        row.dept = master.dept || '';
+        row.group = master.group || '';
+        row.subgroup = master.subgroup || '';
         row.estado = 'Sincronizado';
         playScanBeep('ok');
-        toast(`✅ Homologado con DATA: ${row.product}`, 'success');
+        toast(`✅ Encontrado por Codigo_Stellar: ${row.product}`, 'success');
       } else {
         row.estado = 'Provisional';
         playScanBeep('provisional');
-        toast(`⚠️ Código "${finalSt}" no existe en DATA_MAESTRO (Provisional).`, 'warn');
+        toast(`⚠️ Codigo_Stellar "${finalSt}" no existe en DATA_MAESTRO (Provisional).`, 'warn');
       }
 
       enqueueAntiDuplicateEvent({
@@ -3827,6 +3850,9 @@
 
       saveStateNow();
       renderActiveSheetTable();
+      requestAnimationFrame(() => {
+        document.getElementById(`qty-${row.id}-${targetLoc}`)?.focus();
+      });
     }
 
     function addEmptyActiveRow() {
@@ -3852,6 +3878,9 @@
       activePage = 1;
       saveStateNow();
       renderActiveSheetTable();
+      requestAnimationFrame(() => {
+        document.getElementById(`st-${newRow.id}`)?.focus();
+      });
     }
 
     function deleteActiveRow(rowId) {
@@ -3926,7 +3955,7 @@
 
             let entry = map.get(key);
             if (!entry) {
-              const master = lookupMaster(st) || lookupMaster(bc);
+              const master = lookupMasterByStellar(st) || lookupMaster(bc);
               entry = {
                 key,
                 stellar: st || (master ? padStellar6(master.stellar) : ''),
@@ -5534,7 +5563,7 @@
           );
 
           if (!localRow) {
-            const master = lookupMaster(st) || lookupMaster(bc);
+            const master = lookupMasterByStellar(st) || lookupMaster(bc);
             localRow = {
               id: uid(),
               stellar: st || (master ? padStellar6(master.stellar) : ''),
@@ -5846,7 +5875,7 @@
 
     function applyGlobalPhaseToLocation(phaseValue, persistLocal = true) {
       const validPhases = ['almacen', 'bodega', 'piso_venta', 'libre'];
-      const phase = validPhases.includes(phaseValue) ? phaseValue : 'almacen';
+      const phase = validPhases.includes(phaseValue) ? phaseValue : 'libre';
       const phaseSel = document.getElementById('cfgGlobalPhase');
       const locSel = document.getElementById('scanTargetLocMain');
       const lockBadge = document.getElementById('scanLocLockBadge');
@@ -5856,24 +5885,18 @@
       }
 
       if (locSel) {
-        if (phase === 'libre') {
-          locSel.disabled = false;
-          locSel.style.opacity = '1';
-          locSel.title = 'Ubicación libre: selecciona manualmente dónde sumar la lectura';
-          if (lockBadge) {
-            lockBadge.textContent = '🔓 Libre';
-            lockBadge.className = 'badge badge-ok';
-          }
-        } else {
+        // Selector de ubicación siempre habilitado para todos los grupos (G1..G4)
+        locSel.disabled = false;
+        locSel.style.opacity = '1';
+        locSel.title = 'Ubicación habilitada: selecciona Almacén, Bodega, Piso de Venta o Merma';
+        if (persistLocal && phase !== 'libre') {
           const mappedLoc = phase === 'piso_venta' ? 'piso' : phase;
           locSel.value = mappedLoc;
-          locSel.disabled = true;
-          locSel.style.opacity = '0.88';
-          locSel.title = 'Ubicación bloqueada automáticamente por la Fase Global seleccionada arriba';
-          if (lockBadge) {
-            lockBadge.textContent = '🔒 Bloqueada';
-            lockBadge.className = 'badge badge-info';
-          }
+        }
+        if (lockBadge) {
+          lockBadge.textContent = '🔓 Libre';
+          lockBadge.className = 'badge badge-ok';
+          lockBadge.title = 'Ubicación habilitada para todos los grupos';
         }
       }
 
@@ -5903,7 +5926,7 @@
           toast('🔐 Se requiere sesión de coordinador activa para cambiar la fase global.', 'warn');
           return;
         }
-        toast(`Fase global cambiada a ${nuevaFase.toUpperCase()} (ubicación ${nuevaFase === 'libre' ? 'desbloqueada' : 'bloqueada'}).`, 'success');
+        toast(`Fase sugerida cambiada a ${nuevaFase.toUpperCase()} (selector de ubicación habilitado para todos los grupos).`, 'success');
       } catch (e) {}
     }
 
@@ -6347,7 +6370,7 @@
           const code = rawSt || rawBc;
           if (!code) continue;
 
-          const master = lookupMaster(rawSt) || lookupMaster(rawBc);
+          const master = lookupMasterByStellar(rawSt) || lookupMaster(rawBc);
           const resolvedStellar = master ? normCode(master.stellar) : (rawSt || '');
           const resolvedBarcode = master ? (master.barcode || rawBc || '-') : (rawBc || code);
           const almVal = idxAlm >= 0 && idxAlm < r.length ? numVal(r[idxAlm]) : 0;
