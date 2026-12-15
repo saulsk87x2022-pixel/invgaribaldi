@@ -1384,7 +1384,6 @@
               <option value="OK">✅ Conciliados / Auditados</option>
             </select>
             <input id="filterConsSearch" class="input" type="text" placeholder="Buscar producto, Stellar o barra..." oninput="consPage=1; renderConsolidado4Grupos()" />
-            <button class="btn btn-primary btn-sm" onclick="openJornadaExportModal()" title="Cerrar jornada nocturna, respaldar en Sheets y enviar SKUs sin diferencia a Data Info Garibaldi">📤 Enviar a Data Info</button>
             <button class="btn btn-success btn-sm" onclick="switchTab('tab-carga')">⚡ Ir a Carga Stellar (.TXT) ➡️</button>
           </div>
         </div>
@@ -1440,9 +1439,6 @@
               <option value="ALL">Todos los SKUs del alcance</option>
             </select>
             <input id="filterC3Search" class="input" type="text" placeholder="Buscar SKU para auditar..." oninput="c3Page=1; renderConsolidadoTotalC3()" />
-            <button class="btn btn-primary btn-sm" id="btnOpenJornadaExport" onclick="openJornadaExportModal()" title="Guardar respaldo de la jornada en Google Sheets y enviar los SKUs cuadrados (sin diferencias pendientes) hacia Data Info Garibaldi">
-              📤 Cerrar Jornada y Enviar a Data Info (<span id="btnExportDataInfoCount">0</span> SKUs)
-            </button>
           </div>
         </div>
 
@@ -1740,11 +1736,7 @@
       <div style="display:grid; gap:10px;">
         <div>
           <label style="font-size:11.5px; font-weight:700;">URL Web App de Google Apps Script (/exec):</label>
-          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="https://script.google.com/macros/s/.../exec (URL Web App Toma Física Garibaldi)" />
-        </div>
-        <div>
-          <label style="font-size:11.5px; font-weight:700; color:#0f766e;">URL Web App de Data Info Garibaldi (/exec) — Destino Consolidado Total:</label>
-          <input id="cfgDataInfoUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="https://script.google.com/macros/s/.../exec (URL Web App Data Info Garibaldi)" />
+          <input id="cfgCloudUrlInput" class="input mono" style="width:100%; font-size:11.5px;" placeholder="https://script.google.com/macros/s/.../exec (URL Web App de Garibaldi)" />
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div>
@@ -1773,64 +1765,6 @@
           <button type="button" class="btn" onclick="closeModal('cloudConfigModal')">Cancelar</button>
           <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 Guardar y Conectar</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-    <!-- MODAL CIERRE DE JORNADA NOCTURNA Y ENVÍO A DATA INFO GARIBALDI -->
-  <div class="modal-backdrop" id="jornadaExportModal" onclick="if(event.target===this){ closeModal('jornadaExportModal'); }">
-    <div class="modal" style="max-width:650px;">
-      <div class="card-header">
-        <div>
-          <div class="card-title" style="color:var(--primary);">📤 Cierre de Jornada y Envío a Data Info Garibaldi</div>
-          <div class="card-subtitle">Guarda un respaldo histórico de esta noche en Google Sheets y envía hacia <strong>Data Info Garibaldi</strong> únicamente los SKUs cuadrados (sin diferencias pendientes).</div>
-        </div>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="closeModal('jornadaExportModal')">✖</button>
-      </div>
-
-      <div style="display:grid; gap:11px;">
-        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:10px;">
-          <div>
-            <label style="font-size:11.5px; font-weight:700;">Nombre / Etiqueta de la Jornada Nocturna:</label>
-            <input id="jornadaNameInput" class="input" style="width:100%;" placeholder="Ej: Jornada Garibaldi 15/12/2026 - Licores y Víveres" />
-          </div>
-          <div>
-            <label style="font-size:11.5px; font-weight:700;">Alcance de Grupos:</label>
-            <select id="jornadaScopeSelect" class="select" style="width:100%;" onchange="refreshJornadaModalPreview()">
-              <option value="ALL">🌐 Todos los Grupos (G1–G4)</option>
-              <option value="1">1️⃣ Solo Grupo 1 (G1)</option>
-              <option value="2">2️⃣ Solo Grupo 2 (G2)</option>
-              <option value="3">3️⃣ Solo Grupo 3 (G3)</option>
-              <option value="4">4️⃣ Solo Grupo 4 (G4)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="jornadaSummaryBox" style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px;"></div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; font-size:12px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:9px 12px;">
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
-            <input type="checkbox" id="chkSaveSheetRespaldo" checked />
-            <span>☁️ Respaldar noche en Sheet Toma Física</span>
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
-            <input type="checkbox" id="chkSendToDataInfo" checked />
-            <span>📊 Enviar directo a Data Info Garibaldi</span>
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
-            <input type="checkbox" id="chkDownloadJsonBackup" checked />
-            <span>💾 Descargar respaldo local (.JSON)</span>
-          </label>
-        </div>
-
-        <div id="jornadaSendStatusBox" style="display:none; padding:10px 12px; border-radius:8px; font-size:12px; font-weight:600;"></div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button type="button" class="btn" onclick="closeModal('jornadaExportModal')">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btnConfirmJornadaSend" onclick="executeCierreJornadaYEnvio()">
-          🚀 Guardar Respaldo y Enviar a Data Info
-        </button>
       </div>
     </div>
   </div>
@@ -3674,7 +3608,6 @@
     }
 
     function renderConsolidadoTotalC3() {
-      updateDataInfoExportBadge();
       const { rows, diffCount, groupDiffCounts } = build4GroupConsolidatedModel();
       const groupScope = document.getElementById('filterC3Group')?.value || 'ALL';
       const mode = document.getElementById('filterC3Mode')?.value || 'DIFF_ONLY';
@@ -3823,273 +3756,7 @@
 
     const pendingConteo3Saves = new Map();
 
-    async     /* =========================================================================
-       CIERRE DE JORNADA NOCTURNA Y ENVÍO A DATA INFO GARIBALDI
-       ========================================================================= */
-    function getSquaredItemsForDataInfo(scope = 'ALL') {
-      const { rows } = build4GroupConsolidatedModel();
-      const gNum = Number(scope);
-      const isSingleGroup = scope !== 'ALL' && gNum >= 1 && gNum <= 4;
-
-      const scopedRows = isSingleGroup
-        ? rows.filter(r => r.gMatrix[gNum] && r.gMatrix[gNum].hasActivity)
-        : rows;
-
-      const squaredItems = [];
-      const excludedDiffItems = [];
-
-      for (let i = 0; i < scopedRows.length; i++) {
-        const r = scopedRows[i];
-        if (r.hasAnyRevisar) {
-          excludedDiffItems.push(r);
-          continue;
-        }
-        const alm = Number(r.defLocs.almacen) || 0;
-        const bod = Number(r.defLocs.bodega) || 0;
-        const piso = Number(r.defLocs.piso) || 0;
-        const merma = Number(r.defLocs.merma) || 0;
-        const tot = round4(alm + bod + piso + merma);
-
-        squaredItems.push({
-          codigo: r.stellar || '',
-          barra: (r.barcode && r.barcode !== '-') ? r.barcode : '',
-          producto: r.product || '',
-          dep: r.dept || 'MARKET',
-          grupo: r.group || 'SIN GRUPOS',
-          subgrupo: r.subgroup || 'GENERAL',
-          almacen: alm,
-          bodega: bod,
-          piso: piso,
-          merma: merma,
-          total_fisico: tot,
-          sincerado: true,
-          origen_cierre: r.hasAnyDiff ? 'C3_AUDITADO' : 'C1=C2'
-        });
-      }
-
-      return {
-        totalScoped: scopedRows.length,
-        squaredItems,
-        excludedDiffItems
-      };
-    }
-
-    function updateDataInfoExportBadge() {
-      const badge = document.getElementById('btnExportDataInfoCount');
-      if (!badge) return;
-      const scope = document.getElementById('filterC3Group')?.value || 'ALL';
-      const { squaredItems } = getSquaredItemsForDataInfo(scope);
-      badge.textContent = squaredItems.length.toLocaleString('es-VE');
-    }
-
-    function openJornadaExportModal() {
-      const currentScope = document.getElementById('filterC3Group')?.value || 'ALL';
-      const scopeSel = document.getElementById('jornadaScopeSelect');
-      if (scopeSel) scopeSel.value = currentScope;
-
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const defaultTitle = `Jornada Garibaldi ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const nameInp = document.getElementById('jornadaNameInput');
-      if (nameInp && !nameInp.value.trim()) {
-        nameInp.value = defaultTitle;
-      }
-
-      const statusBox = document.getElementById('jornadaSendStatusBox');
-      if (statusBox) {
-        statusBox.style.display = 'none';
-        statusBox.textContent = '';
-      }
-
-      refreshJornadaModalPreview();
-      document.getElementById('jornadaExportModal').classList.add('open');
-    }
-
-    function refreshJornadaModalPreview() {
-      const scope = document.getElementById('jornadaScopeSelect')?.value || 'ALL';
-      const { totalScoped, squaredItems, excludedDiffItems } = getSquaredItemsForDataInfo(scope);
-
-      let totAlm = 0, totBod = 0, totPiso = 0, totMerma = 0, totFis = 0;
-      squaredItems.forEach(it => {
-        totAlm = round4(totAlm + it.almacen);
-        totBod = round4(totBod + it.bodega);
-        totPiso = round4(totPiso + it.piso);
-        totMerma = round4(totMerma + it.merma);
-        totFis = round4(totFis + it.total_fisico);
-      });
-
-      const isAllClean = excludedDiffItems.length === 0 && squaredItems.length > 0;
-      const box = document.getElementById('jornadaSummaryBox');
-      if (!box) return;
-
-      box.innerHTML = `
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
-          <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px;">
-            <div style="font-size:11px; color:#065f46; font-weight:700;">✅ SKUs Cuadrados a Enviar</div>
-            <div style="font-size:19px; font-weight:800; color:#047857;">${squaredItems.length.toLocaleString('es-VE')}</div>
-            <div style="font-size:10.5px; color:#047857;">C1=C2 o auditados en C3</div>
-          </div>
-          <div style="background:${excludedDiffItems.length > 0 ? '#fef2f2' : '#f0fdf4'}; border:1px solid ${excludedDiffItems.length > 0 ? '#fecaca' : '#bbf7d0'}; border-radius:8px; padding:8px 10px;">
-            <div style="font-size:11px; color:${excludedDiffItems.length > 0 ? '#991b1b' : '#166534'}; font-weight:700;">
-              ${excludedDiffItems.length > 0 ? '⚠️ Excluidos (Con Dif.)' : '🎯 Estado del Conteo'}
-            </div>
-            <div style="font-size:19px; font-weight:800; color:${excludedDiffItems.length > 0 ? '#dc2626' : '#15803d'};">
-              ${excludedDiffItems.length.toLocaleString('es-VE')}
-            </div>
-            <div style="font-size:10.5px; color:${excludedDiffItems.length > 0 ? '#991b1b' : '#166534'};">
-              ${isAllClean ? '¡100% del consolidado cuadrado!' : 'No se envían hasta auditar'}
-            </div>
-          </div>
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px;">
-            <div style="font-size:11px; color:#1e40af; font-weight:700;">📦 Total Unidades Físicas</div>
-            <div style="font-size:19px; font-weight:800; color:#1d4ed8;">${totFis.toLocaleString('es-VE')}</div>
-            <div style="font-size:10.5px; color:#1e40af;">De ${totalScoped.toLocaleString('es-VE')} SKUs en alcance</div>
-          </div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:11.5px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:8px;">
-          <span>🏭 Almacén: <strong>${totAlm.toLocaleString('es-VE')}</strong></span>
-          <span>📦 Bodega: <strong>${totBod.toLocaleString('es-VE')}</strong></span>
-          <span>🛒 Piso Venta: <strong>${totPiso.toLocaleString('es-VE')}</strong></span>
-          <span>🗑️ Merma: <strong>${totMerma.toLocaleString('es-VE')}</strong></span>
-        </div>
-      `;
-    }
-
-    async function executeCierreJornadaYEnvio() {
-      const scope = document.getElementById('jornadaScopeSelect')?.value || 'ALL';
-      const { squaredItems, excludedDiffItems } = getSquaredItemsForDataInfo(scope);
-
-      if (squaredItems.length === 0) {
-        toast('No hay SKUs cuadrados (sin diferencias) para enviar en este alcance.', 'warn');
-        return;
-      }
-
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const fechaHoraStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const jornadaName = (document.getElementById('jornadaNameInput')?.value || '').trim() || `Jornada Garibaldi ${fechaHoraStr}`;
-      const jornadaId = 'JOR-' + Date.now();
-      const equipoStr = `${deviceTag} (${state.userName || 'Analista'})`;
-
-      const doSheetBackup = document.getElementById('chkSaveSheetRespaldo')?.checked;
-      const doDataInfoSend = document.getElementById('chkSendToDataInfo')?.checked;
-      const doJsonDownload = document.getElementById('chkDownloadJsonBackup')?.checked;
-
-      const btn = document.getElementById('btnConfirmJornadaSend');
-      const statusBox = document.getElementById('jornadaSendStatusBox');
-      if (btn) btn.disabled = true;
-      if (statusBox) {
-        statusBox.style.display = 'block';
-        statusBox.style.background = '#eff6ff';
-        statusBox.style.color = '#1e40af';
-        statusBox.style.border = '1px solid #bfdbfe';
-        statusBox.textContent = '⏳ Procesando respaldo de jornada y enviando datos cuadrados...';
-      }
-
-      const resultsLog = [];
-
-      // 1. Descarga de respaldo local .JSON (siempre funciona offline)
-      if (doJsonDownload) {
-        const backupPayload = {
-          type: 'GARIBALDI_JORNADA_CONSOLIDADO_TOTAL',
-          jornadaId,
-          jornadaName,
-          loadedAt: fechaHoraStr,
-          scope,
-          equipo: equipoStr,
-          squaredCount: squaredItems.length,
-          excludedDiffCount: excludedDiffItems.length,
-          items: squaredItems
-        };
-        const fileSlug = `RESPALDO_JORNADA_GARIBALDI_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
-        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileSlug;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        resultsLog.push('💾 Respaldo .JSON descargado');
-      }
-
-      // 2. Guardar respaldo histórico en Google Sheet de Toma Física (codigo.gs)
-      if (doSheetBackup) {
-        if (cloudUrl && cloudUrl.includes('/exec')) {
-          try {
-            const resp1 = await fetch(cloudUrl, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'save_jornada_respaldo',
-                jornada_id: jornadaId,
-                fecha_hora: fechaHoraStr,
-                nombre_jornada: jornadaName,
-                alcance: scope,
-                equipo: equipoStr,
-                skus_excluidos_diff: excludedDiffItems.length,
-                items: squaredItems
-              })
-            });
-            const data1 = await resp1.json();
-            if (data1 && data1.ok) {
-              resultsLog.push(`☁️ Respaldo guardado en Sheet Toma Física (${data1.saved_skus} SKUs)`);
-            } else {
-              resultsLog.push(`⚠️ Sheet Toma Física: ${data1?.error || 'Respuesta inesperada'}`);
-            }
-          } catch (err1) {
-            resultsLog.push('⚠️ Sin conexión con Sheet Toma Física (se guardó el .JSON local)');
-          }
-        } else {
-          resultsLog.push('ℹ️ URL de Sheet Toma Física no configurada');
-        }
-      }
-
-      // 3. Enviar SKUs cuadrados a Data Info Garibaldi (CODIGO.GS.txt)
-      if (doDataInfoSend) {
-        if (dataInfoCloudUrl && dataInfoCloudUrl.includes('/exec')) {
-          try {
-            const resp2 = await fetch(dataInfoCloudUrl, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'import_consolidado_conteo',
-                jornadaId,
-                jornadaName,
-                loadedAt: fechaHoraStr,
-                equipo: equipoStr,
-                excludedDiffCount: excludedDiffItems.length,
-                items: squaredItems
-              })
-            });
-            const data2 = await resp2.json();
-            if (data2 && data2.ok) {
-              resultsLog.push(`📊 Enviado a Data Info Garibaldi (${data2.imported} SKUs: ${data2.matched} actualizados, ${data2.added} nuevos)`);
-            } else {
-              resultsLog.push(`⚠️ Data Info Garibaldi: ${data2?.error || 'Respuesta inesperada'}`);
-            }
-          } catch (err2) {
-            resultsLog.push('⚠️ Sin conexión con Data Info Garibaldi (usa el respaldo .JSON descargado para importarlo allí)');
-          }
-        } else {
-          resultsLog.push('ℹ️ URL de Data Info Garibaldi no configurada en Config Nube');
-        }
-      }
-
-      if (btn) btn.disabled = false;
-      if (statusBox) {
-        statusBox.style.background = '#ecfdf5';
-        statusBox.style.color = '#065f46';
-        statusBox.style.border = '1px solid #a7f3d0';
-        statusBox.innerHTML = resultsLog.join('<br>');
-      }
-      toast(`Jornada "${jornadaName}" procesada (${squaredItems.length} SKUs cuadrados).`, 'success');
-    }
-
-    function saveConteo3Field(stellar, barcode, product, locKey, rawVal) {
+    async function saveConteo3Field(stellar, barcode, product, locKey, rawVal) {
       const st = normCode(stellar);
       if (!st) return;
       if (!state.conteo3[st]) {
@@ -4539,9 +4206,7 @@
       } catch (e) {}
     })();
 
-    const DEFAULT_DATAINFO_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyg4Hc4sF0kXF5jLIshpcrKtkPe-IuLiipt41Io4A4HTnfTYCVbmF9uZIcshGrG6GY4/exec';
     let cloudUrl = (localStorage.getItem('stellar_garibaldi_cloud_url') || DEFAULT_CLOUD_URL || '').trim();
-    let dataInfoCloudUrl = (localStorage.getItem('stellar_garibaldi_datainfo_url') || DEFAULT_DATAINFO_CLOUD_URL || '').trim();
     let cloudEnabled = Boolean(cloudUrl) && (localStorage.getItem('stellar_garibaldi_cloud_enabled') || 'YES') === 'YES';
     let deviceTag = localStorage.getItem('stellar_garibaldi_device_tag') || (window.innerWidth <= 768 ? 'Garibaldi-Tel-' : 'Garibaldi-PC-') + Math.random().toString(36).slice(2, 5).toUpperCase();
     localStorage.setItem('stellar_garibaldi_device_tag', deviceTag);
@@ -5097,8 +4762,6 @@
 
     function openCloudConfigModal() {
       document.getElementById('cfgCloudUrlInput').value = cloudUrl;
-      const diInp = document.getElementById('cfgDataInfoUrlInput');
-      if (diInp) diInp.value = dataInfoCloudUrl;
       document.getElementById('cfgCloudEnabledSelect').value = cloudEnabled ? 'YES' : 'NO';
       document.getElementById('cfgDeviceTagInput').value = deviceTag;
       document.getElementById('cloudDiagnosticBox').textContent =
@@ -5118,11 +4781,6 @@
       cloudUrl = (document.getElementById('cfgCloudUrlInput').value.trim() || DEFAULT_CLOUD_URL || '').trim();
       cloudEnabled = Boolean(cloudUrl) && (document.getElementById('cfgCloudEnabledSelect').value === 'YES');
       deviceTag = document.getElementById('cfgDeviceTagInput').value.trim() || deviceTag;
-      const diInpSave = document.getElementById('cfgDataInfoUrlInput');
-      if (diInpSave) {
-        dataInfoCloudUrl = (diInpSave.value.trim() || DEFAULT_DATAINFO_CLOUD_URL || '').trim();
-        localStorage.setItem('stellar_garibaldi_datainfo_url', dataInfoCloudUrl);
-      }
       localStorage.setItem('stellar_garibaldi_cloud_url', cloudUrl);
       localStorage.setItem('stellar_garibaldi_cloud_default_url_ref', DEFAULT_CLOUD_URL);
       localStorage.setItem('stellar_garibaldi_cloud_enabled', cloudEnabled ? 'YES' : 'NO');
